@@ -1,0 +1,83 @@
+---
+import '../styles/tokens.css';
+import { meta } from '../content/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = meta.title, description = meta.description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0a0c0e" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c0e'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='17' font-weight='700' fill='%2326c9c0' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"
+    />
+
+    <script is:inline>
+      /*
+       * Runs synchronously, before the first paint.
+       *
+       * [data-intro] elements are hidden by CSS and revealed by the intro
+       * timeline. `html.no-js` is the escape hatch that un-hides them so the
+       * page is never blank without JS — but main.ts only dropped that class
+       * once it booted, and it boots behind window.load + document.fonts.ready.
+       * So the browser painted the FINISHED hero first, then the intro snapped
+       * it back to nothing and replayed it. The copy flashed in, vanished, and
+       * animated in again.
+       *
+       * Dropping the class here means the hidden state is the first state ever
+       * painted, and the intro is the only thing that ever reveals it.
+       */
+      var de = document.documentElement;
+      de.classList.remove('no-js');
+
+      /* If the module never boots — script error, blocked bundle, dead network
+         — put the escape hatch back rather than leaving the hero permanently
+         blank. main.ts stamps data-booted the moment it runs. */
+      setTimeout(function () {
+        if (!de.hasAttribute('data-booted')) de.classList.add('no-js');
+      }, 5000);
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+    <slot />
+    <script>
+      import '../scripts/main.ts';
+    </script>
+
+    <style>
+      .skip {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 999;
+        background: var(--accent);
+        color: var(--on-accent);
+        padding: 0.7em 1.2em;
+        font-family: var(--f-mono);
+        font-size: var(--t-small);
+        border-radius: 0 0 var(--r-sm) 0;
+      }
+      .skip:focus {
+        left: 0;
+      }
+    </style>
+  </body>
+</html>

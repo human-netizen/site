@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Hero from '../components/Hero.astro';
+import Record from '../components/Record.astro';
+import Work from '../components/Work.astro';
+import Timeline from '../components/Timeline.astro';
+import Contact from '../components/Contact.astro';
+---
+
+<Base>
+  <Sidebar />
+  <main class="shell">
+    <Hero />
+    <Record />
+    <Work />
+    <Timeline />
+    <Contact />
+  </main>
+</Base>
+
+<style>
+  .shell {
+    margin-left: var(--gutter);
+  }
+
+  @media (max-width: 900px) {
+    .shell {
+      margin-left: 0;
+    }
+  }
+</style>

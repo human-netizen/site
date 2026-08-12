@@ -1,0 +1,249 @@
+---
+import { projects } from '../content/site';
+---
+
+<section class="work" id="work" data-rail-section>
+  <div class="work-inner">
+    <header class="head">
+      <span class="label" data-reveal-label>Selected work</span>
+      <h2 class="h2" data-reveal-lines>Six things I built.</h2>
+    </header>
+
+    <div class="viewport" data-rail-viewport>
+      <ul class="track" data-rail-track>
+        {
+          projects.map((p) => (
+            <li class="card" data-rail-card>
+              <a
+                class="card-link"
+                href={p.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${p.title} on GitHub`}
+              >
+                <div class="card-top">
+                  <span class="n">{p.n}</span>
+                  {p.status && <span class="status">{p.status}</span>}
+                </div>
+
+                <div class="card-art" aria-hidden="true">
+                  {
+                    p.img ? (
+                      /* Generated placeholder for now — swap the file at this
+                         path for a real screenshot, no code change needed. */
+                      <img class="art-img" src={p.img} alt="" loading="lazy" decoding="async" width="800" height="500" />
+                    ) : (
+                      <span class="art-mark">{p.title.slice(0, 2).toUpperCase()}</span>
+                    )
+                  }
+                </div>
+
+                <div class="card-body">
+                  <h3 class="title">{p.title}</h3>
+                  <p class="blurb">{p.blurb}</p>
+                  <ul class="tags">
+                    {p.tags.map((t) => <li class="chip">{t}</li>)}
+                  </ul>
+                </div>
+
+                <span class="arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .work {
+    border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--ground-2), var(--ground) 60%);
+  }
+  .work-inner {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(1.5rem, 3vw, 3.5rem);
+    padding: clamp(3rem, 6vw, 7rem) 0 clamp(3rem, 6vw, 7rem) var(--edge);
+    overflow: hidden;
+  }
+
+  .head {
+    padding-right: var(--edge);
+  }
+  .h2 {
+    margin-top: 0.7em;
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: var(--t-h2);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+  }
+
+  .viewport {
+    overflow: visible;
+  }
+  .track {
+    display: flex;
+    gap: clamp(0.8rem, 1.4vw, 1.6rem);
+    width: max-content;
+    will-change: transform;
+  }
+
+  .card {
+    width: clamp(15rem, 24vw, 27rem);
+    flex: none;
+  }
+  .card-link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--panel-solid);
+    overflow: hidden;
+    transition: border-color 0.35s ease, transform 0.35s var(--ease-out);
+  }
+  .card-link:hover {
+    border-color: var(--accent-dim);
+    transform: translateY(-4px);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: clamp(0.8rem, 1.2vw, 1.3rem) clamp(0.9rem, 1.4vw, 1.6rem) 0;
+  }
+  .n {
+    font-family: var(--f-mono);
+    font-size: var(--t-micro);
+    color: var(--ink-3);
+    letter-spacing: 0.1em;
+  }
+  .status {
+    font-family: var(--f-mono);
+    font-size: var(--t-micro);
+    letter-spacing: 0.05em;
+    color: var(--cf-master);
+    border: 1px solid rgb(255 154 46 / 0.35);
+    background: rgb(255 154 46 / 0.08);
+    border-radius: 100px;
+    padding: 0.25em 0.7em;
+  }
+
+  .card-art {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    margin: clamp(0.8rem, 1.2vw, 1.3rem) clamp(0.9rem, 1.4vw, 1.6rem);
+    border-radius: var(--r-md);
+    background:
+      radial-gradient(120% 90% at 20% 0%, rgb(38 201 192 / 0.14), transparent 60%),
+      repeating-linear-gradient(
+        90deg,
+        var(--line-2) 0 1px,
+        transparent 1px 14px
+      ),
+      var(--raised);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .art-mark {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: clamp(1.6rem, 3.2vw, 3.6rem);
+    letter-spacing: -0.05em;
+    color: rgb(231 237 242 / 0.13);
+  }
+  .art-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .card-link:hover .art-img {
+    transform: scale(1.04);
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7em;
+    padding: 0 clamp(0.9rem, 1.4vw, 1.6rem) clamp(1.1rem, 1.8vw, 2rem);
+    margin-top: auto;
+  }
+  .title {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: var(--t-h3);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .blurb {
+    font-size: var(--t-small);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.2em;
+  }
+
+  .arrow {
+    position: absolute;
+    top: clamp(0.8rem, 1.2vw, 1.3rem);
+    right: clamp(0.9rem, 1.4vw, 1.6rem);
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    color: var(--accent);
+    transition: opacity 0.3s ease, transform 0.3s var(--ease-out);
+  }
+  .card-link:hover .arrow {
+    opacity: 0;
+  }
+
+  /* Dim the field, light the target — only where hover is real. */
+  @media (hover: hover) and (min-width: 901px) {
+    .track:hover .card-link {
+      opacity: 0.45;
+    }
+    .track:hover .card-link:hover {
+      opacity: 1;
+    }
+    .card-link {
+      transition:
+        border-color 0.35s ease,
+        transform 0.35s var(--ease-out),
+        opacity 0.35s ease;
+    }
+    .card-link:hover .arrow {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .work-inner {
+      min-height: 0;
+      padding: clamp(3rem, 12vw, 5rem) var(--edge);
+    }
+    .head {
+      padding-right: 0;
+    }
+    .track {
+      flex-direction: column;
+      width: 100%;
+    }
+    .card {
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,156 @@
+---
+import { identity, socials, skills } from '../content/site';
+---
+
+<section class="contact" id="contact">
+  <div class="skills">
+    <span class="label" data-reveal-label>Stack</span>
+    <dl class="skill-grid" data-reveal-group>
+      {
+        skills.map((s) => (
+          <div class="skill">
+            <dt>{s.group}</dt>
+            <dd>
+              <ul class="items">
+                {s.items.map((i) => <li class="chip">{i}</li>)}
+              </ul>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+
+  <div class="cta-block">
+    <h2 class="h2" data-reveal-lines>Open to backend and systems roles.</h2>
+    <p class="line">{identity.location} · available now</p>
+
+    <a class="mail" href={`mailto:${identity.email}`}>
+      {identity.email}
+      <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+
+    <div class="socials">
+      {
+        socials.map((s) => (
+          <a class="social" href={s.href} target="_blank" rel="noopener noreferrer">
+            {s.label} <span aria-hidden="true">↗</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>© {new Date().getFullYear()} {identity.name}</span>
+    <span class="built">Astro · GSAP · Lenis</span>
+  </footer>
+</section>
+
+<style>
+  .contact {
+    padding: clamp(4rem, 9vw, 11rem) var(--edge) clamp(1.5rem, 2.5vw, 3rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .skill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1px;
+    margin: clamp(1.2rem, 2vw, 2.2rem) 0 clamp(3rem, 7vw, 8rem);
+    background: var(--line-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow: hidden;
+  }
+  .skill {
+    background: var(--panel-solid);
+    padding: clamp(0.9rem, 1.4vw, 1.6rem);
+  }
+  .skill dt {
+    font-family: var(--f-mono);
+    font-size: var(--t-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 0.9em;
+  }
+  .skill dd {
+    margin: 0;
+  }
+  .items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .cta-block {
+    max-width: 30ch;
+  }
+  .h2 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: var(--t-h2);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .line {
+    margin-top: 1em;
+    font-family: var(--f-mono);
+    font-size: var(--t-micro);
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+
+  .mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-top: clamp(1.2rem, 2vw, 2rem);
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(0.95rem, 1.6vw, 1.8rem);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    border-bottom: 2px solid var(--accent-dim);
+    padding-bottom: 0.15em;
+    transition: color 0.25s ease, border-color 0.25s ease;
+    overflow-wrap: anywhere;
+  }
+  .mail:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    margin-top: clamp(1.5rem, 2.5vw, 2.5rem);
+  }
+  .social {
+    font-family: var(--f-mono);
+    font-size: var(--t-micro);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    transition: color 0.25s ease;
+  }
+  .social:hover {
+    color: var(--accent);
+  }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: clamp(4rem, 8vw, 9rem);
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--f-mono);
+    font-size: var(--t-micro);
+    color: var(--ink-3);
+  }
+</style>

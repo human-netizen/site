@@ -1,0 +1,363 @@
+---
+import { identity, stats } from '../content/site';
+
+const traits = ['Relentless', 'Fast', 'Precise', 'Curious', 'Pragmatic'];
+
+/**
+ * Split each headline line around the accent fragment, so the number can be
+ * colored without hard-coding markup into the content file.
+ */
+const headingLines = identity.heading.map((line) => {
+  const i = line.indexOf(identity.headingAccent);
+  if (i === -1) return [{ t: line, accent: false }];
+  return [
+    { t: line.slice(0, i), accent: false },
+    { t: identity.headingAccent, accent: true },
+    { t: line.slice(i + identity.headingAccent.length), accent: false },
+  ].filter((p) => p.t !== '');
+});
+---
+
+<section class="hero" id="top" data-hero>
+  <!-- Warm key light, matched to the rim light in the photo. Fades on its
+       own so it never pays for the portrait's blur. -->
+  <div class="glow" data-glow aria-hidden="true"></div>
+
+  <div class="portrait" data-portrait aria-hidden="true">
+    <picture>
+      <source
+        type="image/webp"
+        srcset="/img/bg-sm.webp 760w, /img/bg.webp 1254w"
+        sizes="(max-width: 900px) 118vw, 37vw"
+      />
+      <img
+        src="/img/bg.png"
+        alt=""
+        width="1254"
+        height="1254"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+  </div>
+
+  <!--
+    COPY LEFT, PORTRAIT RIGHT.
+
+    Nothing in this column ever crosses the photo, which is what lets the
+    headline stay large without a scrim and keeps the portrait readable as a
+    portrait rather than a texture.
+
+    The [data-ghost] elements are invisible but occupy real grid cells — they
+    define the hero-scale position of every element that lives in the sidebar.
+    The sidebar's real nodes start on top of these boxes and FLIP back to the
+    rail as the hero scrolls. Keeping them in the same grid as the visible copy
+    is what stops the two from drifting apart at odd viewports.
+  -->
+  <div class="hero-sticky">
+    <div class="g-mark" data-ghost="wordmark" aria-hidden="true">{identity.wordmark}</div>
+
+    <div class="copy">
+      <p class="kicker" data-hero-kicker data-hero-exit data-intro>
+        <span class="kdot" aria-hidden="true"></span>{identity.kicker}
+      </p>
+
+      <h1 class="heading" data-hero-heading data-intro>
+        {
+          headingLines.map((parts) => (
+            <span class="hline">
+              {parts.map((p) => (p.accent ? <span class="hnum">{p.t}</span> : p.t))}
+            </span>
+          ))
+        }
+      </h1>
+
+      <p class="blurb" data-hero-blurb data-hero-exit data-intro>{identity.blurb}</p>
+
+      <div class="g-ctas" aria-hidden="true">
+        <div class="g-cta" data-ghost="cta-primary"></div>
+        <div class="g-cta" data-ghost="cta-secondary"></div>
+      </div>
+    </div>
+
+    <div class="g-stats" aria-hidden="true">
+      {stats.map((s) => <div class="g-stat" data-ghost={`stat-${s.value}`} />)}
+    </div>
+
+    <ul class="traits" data-traits>
+      {traits.map((t) => <li class="trait" data-hero-trait data-intro>{t}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 300vh;
+
+    /* One source of truth for the portrait box — the glow layer reads it too,
+       so the light stays locked to the head at every viewport. Purely
+       viewport-WIDTH derived: a vh term would let the photo grow sideways on
+       tall windows and walk into the copy column. */
+    --portrait-size: clamp(17rem, 37vw, 48rem);
+  }
+
+  /* ── Portrait + its key light ────────────────────────────── */
+  .portrait,
+  .glow {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding-right: var(--edge);
+    pointer-events: none;
+  }
+
+  /* No type ever crosses the photo now, so the old z-swap dance is gone:
+     glow 0 · portrait 1 · rail 2 · hero copy 3. */
+  .glow {
+    z-index: 0;
+  }
+  .glow::before {
+    content: '';
+    width: var(--portrait-size);
+    aspect-ratio: 1;
+    /* Head sits at ~56% x 34% of the square; the photo is mirrored below, so
+       the light has to mirror with it or the rim glows on the wrong cheek. */
+    background: radial-gradient(
+      closest-side at 44% 34%,
+      rgb(240 185 92 / 0.2),
+      rgb(240 185 92 / 0.06) 46%,
+      transparent 72%
+    );
+    transform: scale(1.7);
+  }
+
+  .portrait {
+    z-index: 1;
+    /* Safari: keep filter animation on its own layer or it flickers. */
+    will-change: filter, opacity;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+  .portrait img {
+    /* The subject is in profile facing frame-right. Anchored to the right
+       edge unmirrored he looks off the page, away from every word on it;
+       mirrored, his eyeline runs back into the copy. The shirt is plain and
+       the crop is symmetric, so nothing in the frame reads as reversed. */
+    transform: scaleX(-1);
+    /* Square source, so height drives width — that keeps the svh cap from
+       letterboxing him inside a too-wide box on short windows. */
+    width: auto;
+    height: min(var(--portrait-size), 94svh);
+    /* Defeats the global img max-width, which would otherwise fight the
+       right-edge anchoring on narrow desktops. */
+    max-width: none;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+
+  /* ── The shared grid ─────────────────────────────────────── */
+  .hero-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    min-height: 100svh;
+    display: grid;
+    /* Right column is left empty on purpose: it is the portrait's air. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'mark   .'
+      'copy   .'
+      'stats  .'
+      'traits .';
+    column-gap: clamp(1rem, 2.5vw, 3.5rem);
+    row-gap: clamp(0.6rem, 1.4vw, 1.8rem);
+    padding: clamp(1rem, 2vw, 2.4rem) var(--edge) clamp(1.4rem, 2.6vw, 3rem);
+  }
+
+  /* ── Ghosts: invisible, purely positional ────────────────── */
+  .g-mark,
+  .g-stats,
+  .g-ctas {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .g-mark {
+    grid-area: mark;
+    align-self: start;
+    justify-self: start;
+    font-family: var(--f-display);
+    font-weight: 800;
+    /* Was 27vw, which clipped the Y off the right edge and left the wordmark
+       competing with the headline for the same job. At 6.4vw it reads as a
+       mark, fits the left column with room, and the FLIP into the rail is a
+       ~3x scale instead of ~12x — far better behaved at both ends. */
+    font-size: clamp(1.8rem, 6.4vw, 7rem);
+    line-height: 0.82;
+    letter-spacing: -0.055em;
+    white-space: nowrap;
+  }
+
+  /* ── Hero-only copy: this exits rather than flying ───────── */
+  .copy {
+    grid-area: copy;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(0.9rem, 1.6vw, 2rem);
+  }
+
+  .kicker {
+    font-family: var(--f-mono);
+    font-size: var(--t-micro);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  /* The dot is a real child, not a ::before on .kicker — SplitText wraps the
+     text in line boxes, and a pseudo-element on the container would be left
+     stranded on a line of its own above them. */
+  .kdot {
+    display: inline-block;
+    width: 0.45em;
+    height: 0.45em;
+    margin-right: 0.8em;
+    vertical-align: 0.08em;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgb(38 201 192 / 0.14);
+  }
+
+  .heading {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: clamp(1.75rem, 3.3vw, 4.2rem);
+    line-height: 1.06;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+  }
+  .hline {
+    display: block;
+  }
+  /* The only colored word in the hero copy. It is a Codeforces figure, which
+     is the entire meaning of this accent. */
+  .hnum {
+    color: var(--accent);
+  }
+
+  .blurb {
+    max-width: 36ch;
+    font-size: clamp(0.75rem, 0.92vw, 1.1rem);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .g-ctas {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .g-cta {
+    width: clamp(7rem, 9.5vw, 11.5rem);
+    height: clamp(2.4rem, 3vw, 3.6rem);
+  }
+
+  .g-stats {
+    grid-area: stats;
+    align-self: end;
+    display: flex;
+    gap: clamp(0.8rem, 1.6vw, 2rem);
+  }
+  /* Scale mode ignores the ghost's height, so this value does not size the
+     flying card — it reserves the grid row. Set to roughly what the rail card
+     renders at once scaled (~1.6x), or the card would spill down into the
+     trait line at scroll 0. */
+  .g-stat {
+    width: clamp(7.5rem, 13vw, 15rem);
+    height: clamp(4rem, 6vw, 7rem);
+  }
+
+  /* One hairline row, not a glass panel — these are a footnote to the stats
+     above them, and a second bordered box in the corner would read as a
+     third competing element. */
+  .traits {
+    grid-area: traits;
+    align-self: end;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35em 0.85em;
+  }
+  .trait {
+    font-family: var(--f-mono);
+    font-size: var(--t-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .trait + .trait::before {
+    content: '/';
+    margin-right: 0.85em;
+    color: rgb(231 237 242 / 0.22);
+  }
+
+  /* No hero scroll score runs under reduced motion, so the portrait would
+     otherwise sit fixed on top of every section below. Park it in the hero
+     and collapse the 300vh runway that only existed to drive choreography. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero {
+      min-height: 100svh;
+    }
+    .portrait,
+    .glow {
+      position: absolute;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      min-height: 0;
+      --portrait-size: 118vw;
+    }
+    /* No scroll score below the breakpoint (main.ts gates it on width), so
+       the portrait is a static wash behind the copy rather than something
+       that dissolves. */
+    .portrait,
+    .glow {
+      position: absolute;
+      align-items: flex-start;
+      justify-content: center;
+      padding-right: 0;
+    }
+    .portrait {
+      opacity: 0.22;
+    }
+    .portrait img {
+      filter: blur(22px);
+    }
+    .glow {
+      opacity: 0.75;
+    }
+
+    .hero-sticky {
+      position: static;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.2rem;
+      padding: clamp(2rem, 9vw, 3.5rem) var(--edge) clamp(2rem, 8vw, 3rem);
+    }
+    /* Ghosts carry no meaning without the FLIP. */
+    .g-mark,
+    .g-stats,
+    .g-ctas {
+      display: none;
+    }
+  }
+</style>
