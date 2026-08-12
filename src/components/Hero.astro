@@ -184,6 +184,28 @@ const headingLines = identity.heading.map((line) => {
     column-gap: clamp(1rem, 2.5vw, 3.5rem);
     row-gap: clamp(0.6rem, 1.4vw, 1.8rem);
     padding: clamp(1rem, 2vw, 2.4rem) var(--edge) clamp(1.4rem, 2.6vw, 3rem);
+
+    /* Nothing in this grid is clickable, but it paints above the rail (z 3
+       over z 2) — and at scroll 0 the rail's real nodes are FLIPped out to
+       sit INSIDE it, in the boxes the [data-ghost] elements reserve. Left
+       solid, this grid swallows every click meant for the wordmark and both
+       CTAs until the rail lands: the hit stops at .copy, since a ghost's own
+       pointer-events:none only forwards the hit to its parent.
+
+       Re-armed on the text below, so the only transparent regions are the
+       ghost boxes and the empty gutters — exactly where the flown-out nodes
+       need to be reachable. Doing it here rather than by raising the rail
+       above z 3 keeps paint order untouched: the rail has to stay under this
+       column so a CTA mid-flight never crosses the headline. */
+    pointer-events: none;
+  }
+
+  /* Selectable, hoverable, and the reason the cursor still finds body copy. */
+  .kicker,
+  .heading,
+  .blurb,
+  .traits {
+    pointer-events: auto;
   }
 
   /* ── Ghosts: invisible, purely positional ────────────────── */
