@@ -165,7 +165,7 @@ export const projects: Project[] = [
       'A study assistant that reads your actual lecture notes — hybrid retrieval over pgvector, answers cited to the page, and it says "I don\'t know" when the answer isn\'t there.',
     tags: ['Spring Boot', 'React', 'pgvector'],
     href: 'https://github.com/human-netizen/STUDYLOOP',
-    img: '/img/work-01.svg',
+    img: '/img/studyloop.webp',
     status: 'In progress',
   },
   {
@@ -175,7 +175,7 @@ export const projects: Project[] = [
       'A platform where programmers challenge each other head-to-head — with a working online judge that compiles and grades C++ submissions.',
     tags: ['Laravel', 'MySQL', 'Online Judge'],
     href: 'https://github.com/human-netizen/laravel-project',
-    img: '/img/work-02.svg',
+    img: '/img/codechamp.webp',
   },
   {
     n: '03',
