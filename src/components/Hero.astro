@@ -93,7 +93,15 @@ const headingLines = identity.heading.map((line) => {
 <style>
   .hero {
     position: relative;
-    min-height: 300vh;
+    /* The runway, and the denominator for every percentage in heroScroll.ts.
+       .hero-sticky is 100svh, so the sticky child unpins — and Record starts
+       entering from the bottom edge — at (200 - 100) / 200 = 50% of this
+       height. That 50% mark is the budget the whole scroll score has to fit
+       inside. At 300vh the score ended at 50% but the section ran to 66.7%,
+       which bought ~50vh of scrolling with an empty content column and a
+       portrait already blurred past reading. Lengthen this and you re-open
+       that dead zone; the beats below have to move with it. */
+    min-height: 200vh;
 
     /* One source of truth for the portrait box — the glow layer reads it too,
        so the light stays locked to the head at every viewport. Purely
@@ -308,7 +316,7 @@ const headingLines = identity.heading.map((line) => {
 
   /* No hero scroll score runs under reduced motion, so the portrait would
      otherwise sit fixed on top of every section below. Park it in the hero
-     and collapse the 300vh runway that only existed to drive choreography. */
+     and collapse the runway that only existed to drive choreography. */
   @media (prefers-reduced-motion: reduce) {
     .hero {
       min-height: 100svh;

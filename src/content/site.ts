@@ -1,8 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────
  *  SITE CONTENT — single source of truth
- *  Populated 2026-08-12 from PROFILE.md.
- *  Anything still unresolved is marked TODO.
  * ─────────────────────────────────────────────────────────────
  */
 
@@ -49,7 +47,7 @@ export const identity = {
   location: 'Sylhet, Bangladesh',
   /** Top-left of hero */
   kicker: 'ICPC Asia Dhaka Regionalist, 2025.',
-  /** The headline — option B from PROFILE.md §4.1 */
+  /** Hero headline, one array entry per rendered line. */
   heading: ['1,648 Problems.', 'Then I Started', 'Building.'],
   /**
    * The one fragment of the headline that carries the accent. Cyan means
@@ -191,7 +189,6 @@ export const projects: Project[] = [
   {
     n: '04',
     title: 'GymRunner',
-    // TODO — needs two sentences from Niloy. Placeholder is deliberately neutral.
     blurb: 'A Flutter fitness application, built for iOS, Android and desktop targets.',
     tags: ['Flutter', 'Dart'],
     href: 'https://github.com/human-netizen/gymrunner',

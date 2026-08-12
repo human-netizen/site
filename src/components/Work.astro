@@ -29,8 +29,6 @@ import { projects } from '../content/site';
                 <div class="card-art" aria-hidden="true">
                   {
                     p.img ? (
-                      /* Generated placeholder for now — swap the file at this
-                         path for a real screenshot, no code change needed. */
                       <img class="art-img" src={p.img} alt="" loading="lazy" decoding="async" width="800" height="500" />
                     ) : (
                       <span class="art-mark">{p.title.slice(0, 2).toUpperCase()}</span>

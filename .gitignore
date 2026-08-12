@@ -26,12 +26,5 @@ pnpm-debug.log*
 # vercel
 .vercel
 
-# unused 1.8MB duplicate of public/img/bg.png — safe to delete
+# unused duplicate of public/img/bg.png
 src/bg.png
-
-# local working notes, not part of the site
-PROFILE.md
-docs/
-AGENTS.md
-CLAUDE.md
-.claude/
