@@ -43,6 +43,7 @@
   --accent: var(--cf-specialist);
   --accent-2: var(--cf-expert);
   --accent-dim: #0f4d4a;
+  --accent-wash: rgb(38 201 192 / 0.12); /* --accent at 12%, for fills */
   --on-accent: #04120f;
 
   --ac: #4dae60; /* Accepted */
@@ -243,6 +244,86 @@ button {
   height: 1em;
   line-height: 1;
   text-align: center;
+}
+
+/* ── Custom cursor ─────────────────────────────────────────── */
+
+/* .has-cursor is set from JS only once the ring is on screen, so a script
+   failure or a touch-only device is never left with no pointer at all.
+
+   !important is doing real work here. Astro scoped styles compile to
+   `.card[data-astro-cid-…]`, which outranks any class-based global override
+   on specificity, so a component that sets `cursor: pointer` would keep the
+   native hand showing through. Text fields are excluded — a hidden I-beam
+   inside an input is unusable. */
+html.has-cursor,
+html.has-cursor *:not(input, textarea, select, [contenteditable]) {
+  cursor: none !important;
+}
+
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Over the fluid canvas at 900, under the skip link at 999. */
+  z-index: 901;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease-out);
+  will-change: transform;
+}
+
+.cursor.is-on {
+  opacity: 1;
+}
+
+/* JS owns this element's transform — it writes the centring translate, the
+   travel angle and the velocity stretch as one string every frame. Nothing
+   here may set transform, or the two will overwrite each other. Width and
+   height carry the state changes instead, and the -50% centring resolves
+   against whatever size the element currently is. */
+.cursor-ring {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  will-change: transform;
+  transition:
+    width var(--dur-fast) var(--ease-out),
+    height var(--dur-fast) var(--ease-out),
+    border-radius var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+/* Links and buttons: grow and fill. */
+.cursor.is-link .cursor-ring {
+  width: 56px;
+  height: 56px;
+  background-color: var(--accent-wash);
+}
+
+/* The email row, which copies rather than navigates. The shape carries it
+   alone — that row already renders its own permanent "copy" hint, so a word
+   in the cursor would just be the same message twice. */
+.cursor.is-copy .cursor-ring {
+  width: 74px;
+  height: 26px;
+  border-radius: 100px;
+  background-color: var(--accent-wash);
+}
+
+/* Body copy keeps an affordance for selecting text, which hiding the native
+   I-beam took away. */
+.cursor.is-text .cursor-ring {
+  width: 2px;
+  height: 26px;
+  border-radius: 1px;
+  border-color: transparent;
+  background-color: var(--ink);
 }
 
 /* Elements the intro animates in are hidden until JS takes over.

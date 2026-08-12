@@ -6,6 +6,8 @@ import { playIntro, skipIntro } from './engine/intro';
 import { initGhosts, rebuildGhosts } from './engine/ghost';
 import { initHeroScroll, prepareHeroExit } from './engine/heroScroll';
 import { buildThreads, rebuildThreads, initTimelineCards } from './engine/threads';
+import { initFluid } from './engine/fluid';
+import { initCursor } from './engine/cursor';
 import {
   initLabels,
   initTextReveals,
@@ -118,6 +120,15 @@ function boot() {
     initTimelineCards();
     return;
   }
+
+  // Arms itself on the first mouse or pen movement; costs one idle listener on
+  // touch-only devices. Deliberately not behind a pointer media query — see
+  // the note in fluid.ts. Falls back to the canvas-2D trail without WebGL2.
+  initFluid();
+  // Same arming gate, and deliberately after the fluid: both are pointer
+  // decoration, and reduced-motion users have already returned above with the
+  // native arrow left intact.
+  initCursor();
 
   // Scroll-linked work runs at every width.
   initLabels();
