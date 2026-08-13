@@ -29,7 +29,16 @@ import { projects } from '../content/site';
                 <div class="card-art" aria-hidden="true">
                   {
                     p.img ? (
-                      <img class="art-img" src={p.img} alt="" loading="lazy" decoding="async" width="800" height="500" />
+                      <img
+                        class="art-img"
+                        src={p.img}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        width="800"
+                        height="500"
+                        style={p.imgPos && `object-position: ${p.imgPos}`}
+                      />
                     ) : (
                       <span class="art-mark">{p.title.slice(0, 2).toUpperCase()}</span>
                     )

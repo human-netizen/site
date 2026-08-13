@@ -17,6 +17,12 @@ export interface Project {
   tags: string[];
   href?: string;
   img?: string;
+  /**
+   * object-position for the card art, which crops 16:10 with `cover`.
+   * Portrait screenshots need 'top' — centred, a phone shot keeps only a
+   * band from its middle and throws away the header that makes it readable.
+   */
+  imgPos?: string;
   /** Rendered as a status chip on the card. */
   status?: string;
 }
@@ -184,7 +190,7 @@ export const projects: Project[] = [
       'A voxel sandbox written from scratch in C++ and OpenGL — chunked world rendering, inventory, crafting recipes and a full tool set.',
     tags: ['C++', 'OpenGL', 'GLSL'],
     href: 'https://github.com/human-netizen/mowcraft',
-    img: '/img/work-03.svg',
+    img: '/img/mowcraft.webp',
   },
   {
     n: '04',
@@ -192,7 +198,8 @@ export const projects: Project[] = [
     blurb: 'A Flutter fitness application, built for iOS, Android and desktop targets.',
     tags: ['Flutter', 'Dart'],
     href: 'https://github.com/human-netizen/gymrunner',
-    img: '/img/work-04.svg',
+    img: '/img/gymrunner.webp',
+    imgPos: 'top',
   },
   {
     n: '05',
