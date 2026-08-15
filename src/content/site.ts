@@ -185,12 +185,12 @@ export const projects: Project[] = [
   },
   {
     n: '03',
-    title: 'MowCraft',
+    title: 'HexaCraft',
     blurb:
       'A voxel sandbox written from scratch in C++ and OpenGL — chunked world rendering, inventory, crafting recipes and a full tool set.',
     tags: ['C++', 'OpenGL', 'GLSL'],
-    href: 'https://github.com/human-netizen/mowcraft',
-    img: '/img/mowcraft.webp',
+    href: 'https://github.com/human-netizen/hexacraft',
+    img: '/img/hexacraft.webp',
   },
   {
     n: '04',
@@ -267,9 +267,9 @@ export const timeline: TimelineEntry[] = [
   {
     year: '2026',
     title: 'Graduated, kept building',
-    blurb: 'Left KUET in June. Shipped MowCraft, started StudyLoop.',
+    blurb: 'Left KUET in June. Shipped HexaCraft, started StudyLoop.',
     detail:
-      'Graduated in June with 1,648 problems and 292 rated contests behind me. Built MowCraft, a voxel engine in C++ and OpenGL, then started StudyLoop — the most ambitious thing I have attempted, and the one still in progress.',
+      'Graduated in June with 1,648 problems and 292 rated contests behind me. Built HexaCraft, a voxel engine in C++ and OpenGL, then started StudyLoop — the most ambitious thing I have attempted, and the one still in progress.',
     meta: 'KUET · B.Sc. CSE',
   },
 ];
