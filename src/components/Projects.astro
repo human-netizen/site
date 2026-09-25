@@ -1,0 +1,239 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectPanel from './ProjectPanel.astro';
+
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featured = all.filter((p) => p.data.featured);
+const more = all.filter((p) => !p.data.featured);
+const scope = featured.map((_, i) => `--panel-${i}`).join(', ');
+---
+
+<section id="work" class="section" aria-labelledby="work-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="label reveal"><span class="idx">A</span> Work</p>
+      <h2 id="work-title" class="display reveal-mask">Selected work</h2>
+      <p class="lede reveal">
+        Three projects in depth, each with a case study, then three smaller ones. All of them are solo unless noted.
+      </p>
+    </div>
+
+    <ol class="deck" style={`timeline-scope: ${scope}`}>
+      {
+        featured.map((entry, i) => (
+          <li
+            class="slot"
+            style={`--i:${i}; view-timeline-name: --panel-${i}; --next: --panel-${i + 1}`}
+            data-last={i === featured.length - 1 ? '' : undefined}
+          >
+            <ProjectPanel entry={entry} index={i} total={featured.length} />
+          </li>
+        ))
+      }
+    </ol>
+
+    <h3 class="more-title label reveal">More projects</h3>
+    <ul class="more">
+      {
+        more.map(({ data }) => (
+          <li class="row reveal" data-glow style={`--tone: var(--cf-${data.tone})`}>
+            <h4 class="row-title">
+              <a href={data.links.code}>
+                {data.title}
+                <span class="visually-hidden"> (source code)</span>
+              </a>
+            </h4>
+            <p class="row-meta mono">{[data.role, data.period].join(' · ')}</p>
+            <p class="row-summary">{data.summary}</p>
+            <p class="row-stack mono">{data.stack.join(' · ')}</p>
+            <span class="row-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .deck {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Desktop with enough height: the panels stack. Each one sticks a little
+     lower than the last and slides over it; the covered one recedes. */
+  @media (min-width: 64rem) and (min-height: 46rem) {
+    .deck {
+      gap: 22vh;
+    }
+
+    .slot {
+      position: sticky;
+      top: calc(var(--header-h) + 1rem + var(--i) * 1.25rem);
+    }
+
+    .slot > :global(.panel) {
+      min-height: min(38rem, calc(100vh - var(--header-h) - 5rem));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        .slot:not([data-last]) > :global(.panel) {
+          animation: recede linear both;
+          animation-timeline: var(--next);
+          animation-range: entry 0% entry 100%;
+        }
+      }
+    }
+  }
+
+  @keyframes recede {
+    to {
+      transform: scale(0.93);
+      filter: brightness(0.45);
+    }
+  }
+
+  .more-title {
+    margin-top: clamp(4rem, 3rem + 4vw, 7rem);
+    margin-bottom: 1rem;
+  }
+
+  .more {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .row {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.5rem 1rem;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0.75rem;
+  }
+
+  .row-title {
+    font-family: var(--f-mono);
+    font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2rem);
+    font-weight: 700;
+    font-stretch: 100%;
+    letter-spacing: -0.03em;
+  }
+
+  .row-title a {
+    text-decoration: none;
+  }
+
+  /* The whole row is clickable; the link text stays the accessible name. */
+  .row-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .row-title a:focus-visible {
+    outline: none;
+  }
+
+  .row:has(a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .row:hover .row-title a {
+    color: var(--tone);
+  }
+
+  .row-meta,
+  .row-stack {
+    color: var(--ink-3);
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+  }
+
+  .row-stack {
+    color: var(--tone);
+  }
+
+  .row-summary {
+    color: var(--ink-2);
+    max-width: 40rem;
+  }
+
+  .row-arrow {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .row {
+      grid-template-columns: minmax(14rem, 1.1fr) 2fr auto;
+      grid-template-areas:
+        'title summary arrow'
+        'meta stack arrow';
+      column-gap: 2rem;
+      align-items: baseline;
+      padding: 1.75rem 1.25rem;
+    }
+
+    .row-title {
+      grid-area: title;
+    }
+    .row-meta {
+      grid-area: meta;
+    }
+    .row-summary {
+      grid-area: summary;
+    }
+    .row-stack {
+      grid-area: stack;
+    }
+
+    .row-arrow {
+      grid-area: arrow;
+      display: grid;
+      place-items: center;
+      align-self: center;
+      width: 3rem;
+      height: 3rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      color: var(--ink-2);
+      font-size: 1.125rem;
+    }
+
+    .row:hover .row-arrow {
+      border-color: var(--tone);
+      background: var(--tone);
+      color: var(--ground);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .row-title {
+      transition: font-stretch 0.45s var(--ease-out);
+    }
+
+    .row:hover .row-title {
+      font-stretch: 112.5%;
+    }
+
+    .row-arrow {
+      transition:
+        transform 0.4s var(--ease-out),
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+    }
+
+    .row:hover .row-arrow {
+      transform: rotate(45deg);
+    }
+  }
+</style>

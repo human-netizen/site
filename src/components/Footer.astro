@@ -1,0 +1,63 @@
+---
+import { cf, formatDate, identity } from '../content/site';
+
+const built = new Date().toISOString().slice(0, 10);
+---
+
+<footer class="site-footer">
+  <div class="container foot">
+    <p>© {built.slice(0, 4)} {identity.name}</p>
+    <p>Updated {formatDate(built)} · Codeforces figures as of {formatDate(cf.fetchedAt)}</p>
+    <p><a href="#main">Back to top <span aria-hidden="true">↑</span></a></p>
+  </div>
+  <div class="wordmark" aria-hidden="true">
+    <svg viewBox="0 0 1000 150" preserveAspectRatio="xMidYMin slice" focusable="false">
+      <defs>
+        <linearGradient id="wordmark-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e7edf2" stop-opacity="0.14"></stop>
+          <stop offset="1" stop-color="#e7edf2" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <text x="500" y="168" text-anchor="middle" textLength="990" lengthAdjust="spacing">NILOY DAS</text>
+    </svg>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--section-gap);
+    border-top: 1px solid var(--line);
+    color: var(--ink-3);
+    font-size: var(--t-small);
+    overflow: clip;
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-block: 1.75rem 0;
+  }
+
+  .foot a {
+    color: var(--ink-2);
+  }
+
+  .wordmark {
+    margin-top: 1rem;
+    padding-inline: var(--gutter);
+  }
+
+  .wordmark svg {
+    width: 100%;
+  }
+
+  text {
+    font-family: var(--f-mono);
+    font-size: 168px;
+    font-weight: 800;
+    font-stretch: 112.5%;
+    fill: url(#wordmark-fill);
+  }
+</style>

@@ -1,0 +1,417 @@
+---
+// Codeforces rating history. The plot is an SVG stretched to the box; labels,
+// markers and the hover tooltip are HTML so text stays crisp at any width.
+import { cf, formatDate, rankName } from '../content/site';
+
+const points = cf.history.map((h) => ({ t: Date.parse(h.date), rating: h.rating, date: h.date }));
+const ratings = points.map((p) => p.rating);
+const lo = Math.floor((Math.min(...ratings) - 50) / 100) * 100;
+const hi = Math.ceil((Math.max(...ratings) + 80) / 100) * 100;
+const t0 = points[0].t;
+const t1 = points[points.length - 1].t;
+
+const x = (t: number) => ((t - t0) / (t1 - t0)) * 100;
+const y = (r: number) => ((hi - r) / (hi - lo)) * 100;
+
+const bands = [
+  { name: 'Newbie', from: 0, to: 1200, color: 'var(--cf-newbie)' },
+  { name: 'Pupil', from: 1200, to: 1400, color: 'var(--cf-pupil)' },
+  { name: 'Specialist', from: 1400, to: 1600, color: 'var(--cf-specialist)' },
+  { name: 'Expert', from: 1600, to: 1900, color: 'var(--cf-expert)' },
+  { name: 'Candidate Master', from: 1900, to: 2100, color: 'var(--cf-cm)' },
+]
+  .map((b) => ({ ...b, from: Math.max(b.from, lo), to: Math.min(b.to, hi) }))
+  .filter((b) => b.to > b.from);
+
+const ticks = bands.map((b) => b.from).filter((r) => r > lo);
+const coords = points.map((p) => `${(x(p.t) * 10).toFixed(1)},${(y(p.rating) * 10).toFixed(1)}`);
+const line = coords.join(' ');
+const area = `0,1000 ${line} 1000,1000`;
+
+const firstYear = new Date(t0).getUTCFullYear() + 1;
+const lastYear = new Date(t1).getUTCFullYear();
+const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
+
+const peak = points.reduce((best, p) => (p.rating > best.rating ? p : best), points[0]);
+const now = points[points.length - 1];
+const markers = [
+  { ...peak, label: `Peak ${peak.rating}`, sub: formatDate(peak.date), cls: 'peak' },
+  { ...now, label: `${now.rating} now`, sub: rankName(cf.rank), cls: 'now' },
+];
+
+// Per-year summary for the text alternative.
+const byYear = new Map<string, number[]>();
+for (const h of cf.history) {
+  const year = h.date.slice(0, 4);
+  byYear.set(year, [...(byYear.get(year) ?? []), h.rating]);
+}
+const rows = [...byYear].map(([year, r]) => ({ year, contests: r.length, best: Math.max(...r), end: r[r.length - 1] }));
+---
+
+<figure class="graph" data-graph data-t0={t0} data-t1={t1} data-lo={lo} data-hi={hi}>
+  <div class="chart" aria-hidden="true">
+    <div class="y-axis">
+      {ticks.map((r) => <span style={`top:${y(r)}%`}>{r}</span>)}
+    </div>
+    <div class="plot">
+      <svg class="bands" viewBox="0 0 1000 1000" preserveAspectRatio="none" focusable="false">
+        {
+          bands.map((b) => (
+            <rect x="0" width="1000" y={y(b.to) * 10} height={(y(b.from) - y(b.to)) * 10} style={`fill:${b.color}`} />
+          ))
+        }
+        {ticks.map((r) => <line x1="0" x2="1000" y1={y(r) * 10} y2={y(r) * 10} class="grid" />)}
+      </svg>
+      <svg class="trace" viewBox="0 0 1000 1000" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e7edf2" stop-opacity="0.16"></stop>
+            <stop offset="1" stop-color="#e7edf2" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+        <polygon points={area} class="area"></polygon>
+        <polyline points={line} class="line"></polyline>
+      </svg>
+      {
+        bands.map((b) => (
+          <span class="band-name" style={`top:${(y(b.to) + y(b.from)) / 2}%; color:${b.color}`}>
+            {b.name}
+          </span>
+        ))
+      }
+      {
+        markers.map((m) => (
+          <span class:list={['marker', m.cls]} style={`left:${x(m.t)}%; top:${y(m.rating)}%`}>
+            <span class="dot" />
+            <span class="tag">
+              <strong>{m.label}</strong>{' '}
+              <span class="sub">{m.sub}</span>
+            </span>
+          </span>
+        ))
+      }
+      <span class="probe" hidden>
+        <span class="probe-dot"></span>
+        <span class="tip">
+          <span class="tip-contest"></span>
+          <span class="tip-detail"></span>
+        </span>
+      </span>
+    </div>
+    <div class="x-axis">
+      {
+        years.map((yr) => (
+          <span class:list={{ odd: yr % 2 === 1 }} style={`left:${x(Date.UTC(yr, 0, 1))}%`}>
+            {yr}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+  <figcaption>
+    Codeforces rating after each of {cf.contests} rated contests, from {formatDate(cf.firstContest)} to {formatDate(now.date)}.
+    It started at {points[0].rating}, peaked at {peak.rating} ({rankName(cf.maxRank)}) on {formatDate(peak.date)},
+    and is {now.rating} ({rankName(cf.rank)}) now. Source: Codeforces API, {formatDate(cf.fetchedAt)}.
+    <span class="hint"> Point at the line for each contest.</span>
+  </figcaption>
+  <details>
+    <summary>Rating by year, as a table</summary>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Year</th>
+          <th scope="col">Rated contests</th>
+          <th scope="col">Highest</th>
+          <th scope="col">Year end</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              <th scope="row">{r.year}</th>
+              <td>{r.contests}</td>
+              <td>{r.best}</td>
+              <td>{r.end}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </details>
+</figure>
+
+<style>
+  .graph {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .chart {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    grid-template-rows: clamp(16rem, 9rem + 22vw, 28rem) 1.75rem;
+    font-family: var(--f-mono);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+
+  .y-axis,
+  .plot,
+  .x-axis {
+    position: relative;
+  }
+
+  .y-axis span {
+    position: absolute;
+    right: 0.5rem;
+    transform: translateY(-50%);
+  }
+
+  .plot {
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    overflow: clip;
+    overflow-clip-margin: 1rem;
+    cursor: crosshair;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  rect {
+    opacity: 0.12;
+  }
+
+  .grid {
+    stroke: var(--line);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .area {
+    fill: url(#area-fill);
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .band-name {
+    position: absolute;
+    left: 0.6rem;
+    transform: translateY(-50%);
+    padding: 0 0.35rem;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--ground) 75%, transparent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .marker {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  .dot {
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--ground);
+  }
+
+  .peak .dot {
+    background: var(--cf-expert);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--cf-expert) 25%, transparent);
+  }
+
+  .now .dot {
+    background: var(--cf-specialist);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--cf-specialist) 25%, transparent);
+  }
+
+  .tag {
+    position: absolute;
+    right: 0.75rem;
+    top: 0.6rem;
+    white-space: nowrap;
+    padding: 0.25rem 0.5rem;
+    border-radius: 5px;
+    background: var(--ground);
+    border: 1px solid var(--line-strong);
+    color: var(--ink-2);
+  }
+
+  .tag strong {
+    color: var(--ink);
+  }
+
+  /* Hover probe: a vertical rule, a dot on the line and a tooltip. */
+  .probe {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line-strong);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .probe[hidden] {
+    display: none;
+  }
+
+  .probe-dot {
+    position: absolute;
+    left: -5px;
+    width: 11px;
+    height: 11px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 2px solid var(--ground);
+  }
+
+  .tip {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    display: grid;
+    gap: 0.2rem;
+    width: max-content;
+    max-width: 26rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--ground) 92%, transparent);
+    box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.8);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .probe.flip .tip {
+    left: auto;
+    right: 0.75rem;
+  }
+
+  .tip-contest {
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .tip-detail {
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .x-axis {
+    grid-column: 2;
+  }
+
+  .x-axis span {
+    position: absolute;
+    top: 0.45rem;
+    transform: translateX(-50%);
+  }
+
+  @media (max-width: 39.99rem) {
+    .x-axis .odd,
+    .tag .sub {
+      display: none;
+    }
+  }
+
+  figcaption {
+    color: var(--ink-2);
+    font-size: var(--t-small);
+    max-width: 48rem;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hint {
+      display: inline;
+    }
+  }
+
+  details {
+    font-size: var(--t-small);
+  }
+
+  summary {
+    cursor: pointer;
+    color: var(--ink-2);
+    width: fit-content;
+    padding-block: 0.3rem;
+  }
+
+  summary:hover {
+    color: var(--accent);
+  }
+
+  table {
+    margin-top: 0.75rem;
+    border-collapse: collapse;
+    font-family: var(--f-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 0.4rem 1.25rem 0.4rem 0;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+
+  thead th {
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+
+  /* The line draws itself left to right as the chart scrolls into view,
+     then the peak and current markers pop in. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .trace {
+        animation: trace linear both;
+        animation-timeline: view();
+        animation-range: entry 50% cover 60%;
+      }
+
+      .marker {
+        animation: pop linear both;
+        animation-timeline: view();
+        animation-range: cover 50% cover 60%;
+      }
+    }
+  }
+
+  @keyframes trace {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+</style>

@@ -1,0 +1,275 @@
+---
+import { background, cf, education, identity, leadership, skills } from '../content/site';
+---
+
+<section id="about" class="section" aria-labelledby="about-title">
+  <div class="container split">
+    <div class="side">
+      <div class="side-inner">
+        <p class="label reveal"><span class="idx">C</span> About</p>
+        <h2 id="about-title" class="display reveal-mask">From contests to backends</h2>
+        <p class="intro reveal">
+          I’m a backend engineer from {identity.location}. I finished a B.Sc. in Computer Science and Engineering at KUET
+          in June 2026. I learned to program through contests: {cf.contests} rated rounds on Codeforces, team contests at
+          university, and a year leading the university’s programming club. Most of my time now goes into larger
+          systems, mainly StudyLoop.
+        </p>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="block">
+        <h3 class="block-title">Timeline</h3>
+        <ol class="timeline">
+          {
+            background.map((b) => (
+              <li class="reveal">
+                <span class="year mono">{b.year}</span>
+                <span class="text">{b.text}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <div class="cards">
+        {
+          education.map((e) => (
+            <div class="card reveal" data-glow>
+              <h3 class="block-title">Education</h3>
+              <p class="item-title">{e.school}</p>
+              <p class="muted">{e.degree}</p>
+              <p class="period mono">{e.period}</p>
+            </div>
+          ))
+        }
+        {
+          leadership.map((l) => (
+            <div class="card reveal" data-glow>
+              <h3 class="block-title">Leadership</h3>
+              <p class="item-title">{l.role}</p>
+              <p class="muted">{l.org}</p>
+              <p class="period mono">{l.period}</p>
+              <ul class="points">
+                {l.points.map((pt) => (
+                  <li>{pt}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="block">
+        <h3 class="block-title">Skills</h3>
+        <dl class="skills">
+          {
+            skills.map((s) => (
+              <div class="reveal">
+                <dt class="mono">{s.group}</dt>
+                <dd>{s.items.join(' · ')}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .split {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .side-inner {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .intro {
+    color: var(--ink-2);
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    max-width: 38rem;
+  }
+
+  .main {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .block-title {
+    margin-bottom: 1.25rem;
+    color: var(--ink-3);
+    font-family: var(--f-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* A vertical track that fills with the accent as the list scrolls past. */
+  .timeline {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+    padding: 0 0 0 1.75rem;
+    list-style: none;
+  }
+
+  .timeline::before,
+  .timeline::after {
+    content: '';
+    position: absolute;
+    left: 0.3rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--line-strong);
+  }
+
+  .timeline::after {
+    background: linear-gradient(to bottom, var(--accent), var(--cf-expert));
+    transform-origin: 50% 0;
+  }
+
+  .timeline li {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.75rem + 0.3rem - 4px);
+    top: 0.45rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ground);
+    border: 2px solid var(--accent);
+    z-index: 1;
+  }
+
+  .year {
+    color: var(--accent);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .text {
+    color: var(--ink-2);
+  }
+
+  .cards {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .card {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 1.25rem;
+    background: var(--ground-2);
+  }
+
+  .card .block-title {
+    margin-bottom: 0.75rem;
+  }
+
+  .item-title {
+    font-weight: 600;
+    font-size: 1.0625rem;
+  }
+
+  .period {
+    margin-top: 0.35rem;
+    color: var(--ink-3);
+    font-size: 0.75rem;
+  }
+
+  .points {
+    margin-top: 0.75rem;
+    padding-left: 1.1rem;
+    color: var(--ink-2);
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.9375rem;
+  }
+
+  .points li::marker {
+    color: var(--accent);
+  }
+
+  .skills {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .skills div {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .skills dt {
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .skills dd {
+    color: var(--ink);
+  }
+
+  @media (min-width: 48rem) {
+    .cards {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .skills div {
+      grid-template-columns: 9rem 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .split {
+      grid-template-columns: 1fr 1.25fr;
+      gap: 5rem;
+    }
+
+    .side-inner {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .timeline {
+        view-timeline-name: --timeline;
+      }
+
+      .timeline::after {
+        animation: fill linear both;
+        animation-timeline: --timeline;
+        animation-range: cover 20% cover 70%;
+      }
+    }
+  }
+
+  @keyframes fill {
+    from {
+      transform: scaleY(0);
+    }
+  }
+</style>

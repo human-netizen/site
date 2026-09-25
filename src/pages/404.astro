@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found · Niloy Das" description="This page doesn’t exist.">
+  <section class="container missing">
+    <p class="verdict mono enter">Verdict</p>
+    <h1 class="display enter" style="--delay:80">
+      <span class="wa">Wrong answer</span> on test 404
+    </h1>
+    <p class="muted enter" style="--delay:160">There’s nothing at this address. It may have moved when the site was rebuilt.</p>
+    <p class="enter" style="--delay:240">
+      <a class="btn btn-primary" href="/">Back to the home page <span class="arrow" aria-hidden="true">→</span></a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .missing {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+    min-height: 80svh;
+    align-content: center;
+    padding-top: var(--header-h);
+  }
+
+  .verdict {
+    color: var(--ink-3);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    max-width: 14ch;
+  }
+
+  .wa {
+    color: var(--cf-red);
+  }
+</style>

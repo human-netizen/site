@@ -1,91 +1,87 @@
 ---
-import { identity, stats } from '../content/site';
+import { Picture } from 'astro:assets';
+import portrait from '../assets/portrait.png';
+import Odometer from './ui/Odometer.astro';
+import { cf, identity, ordinal, placements, rankName, socials } from '../content/site';
 
-const traits = ['Relentless', 'Fast', 'Precise', 'Curious', 'Pragmatic'];
+const icpc = placements.find((p) => p.contest.startsWith('ICPC'))!;
+const firstYear = Number(cf.firstContest.slice(0, 4));
+const years = new Date(cf.fetchedAt).getUTCFullYear() - firstYear;
+const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 
-/**
- * Split each headline line around the accent fragment, so the number can be
- * colored without hard-coding markup into the content file.
- */
-const headingLines = identity.heading.map((line) => {
-  const i = line.indexOf(identity.headingAccent);
-  if (i === -1) return [{ t: line, accent: false }];
-  return [
-    { t: line.slice(0, i), accent: false },
-    { t: identity.headingAccent, accent: true },
-    { t: line.slice(i + identity.headingAccent.length), accent: false },
-  ].filter((p) => p.t !== '');
-});
+const proof = [
+  { value: ordinal(icpc.place), unit: `/${icpc.teams}`, label: 'ICPC Asia Dhaka Regional 2025, onsite' },
+  { value: String(cf.maxRating), unit: '', label: `Codeforces max rating (${rankName(cf.maxRank)})` },
+  { value: cf.solved.toLocaleString('en-US'), unit: '', label: 'Problems solved on Codeforces' },
+  { value: String(cf.contests), unit: '', label: `Rated contests since ${firstYear}` },
+];
 ---
 
-<section class="hero" id="top" data-hero>
-  <!-- Warm key light, matched to the rim light in the photo. Fades on its
-       own so it never pays for the portrait's blur. -->
-  <div class="glow" data-glow aria-hidden="true"></div>
+<section class="hero" aria-labelledby="hero-name" data-hero>
+  <div class="paper" aria-hidden="true"></div>
+  <div class="paper lit" aria-hidden="true"></div>
 
-  <div class="portrait" data-portrait aria-hidden="true">
-    <picture>
-      <source
-        type="image/webp"
-        srcset="/img/bg-sm.webp 760w, /img/bg.webp 1254w"
-        sizes="(max-width: 900px) 118vw, 37vw"
-      />
-      <img
-        src="/img/bg.png"
-        alt=""
-        width="1254"
-        height="1254"
-        fetchpriority="high"
-        decoding="async"
-      />
-    </picture>
+  <div class="portrait">
+    <div class="rim" aria-hidden="true"></div>
+    <Picture
+      src={portrait}
+      alt={`Portrait of ${identity.name}`}
+      widths={[480, 720, 960, 1254]}
+      sizes="(min-width: 56rem) min(88vh, 832px), 92vw"
+      formats={['avif']}
+      fallbackFormat="webp"
+      loading="eager"
+      fetchpriority="high"
+    />
   </div>
 
-  <!--
-    COPY LEFT, PORTRAIT RIGHT.
+  <div class="container inner">
+    <p class="rank mono enter" style="--delay:0">
+      <span class="now">{rankName(cf.rank)} {cf.rating}</span>
+      <span class="sep">·</span>
+      <span>max <span class="max">{cf.maxRating} {rankName(cf.maxRank)}</span></span>
+    </p>
 
-    Nothing in this column ever crosses the photo, which is what lets the
-    headline stay large without a scrim and keeps the portrait readable as a
-    portrait rather than a texture.
+    <h1 id="hero-name" class="name">
+      <span class="line"><span>Niloy</span></span>
+      <span class="line"><span>Das</span></span>
+    </h1>
 
-    The [data-ghost] elements are invisible but occupy real grid cells — they
-    define the hero-scale position of every element that lives in the sidebar.
-    The sidebar's real nodes start on top of these boxes and FLIP back to the
-    rail as the hero scrolls. Keeping them in the same grid as the visible copy
-    is what stops the two from drifting apart at odd viewports.
-  -->
-  <div class="hero-sticky">
-    <div class="g-mark" data-ghost="wordmark" aria-hidden="true">{identity.wordmark}</div>
+    <p class="lede enter" style="--delay:350">
+      <strong>Backend engineer.</strong> Java, Spring Boot, PostgreSQL. {words[years] ?? years} years of competitive programming. I’m
+      looking for a backend role and can start immediately.
+    </p>
 
-    <div class="copy">
-      <p class="kicker" data-hero-kicker data-hero-exit data-intro>
-        <span class="kdot" aria-hidden="true"></span>{identity.kicker}
-      </p>
-
-      <h1 class="heading" data-hero-heading data-intro>
+    <div class="actions enter" style="--delay:480">
+      <a class="btn btn-primary" href={`mailto:${identity.email}`}>Email me <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn" href={identity.resume} type="application/pdf">Résumé (PDF)</a>
+      <ul class="link-list socials">
         {
-          headingLines.map((parts) => (
-            <span class="hline">
-              {parts.map((p) => (p.accent ? <span class="hnum">{p.t}</span> : p.t))}
-            </span>
+          socials.map((s) => (
+            <li>
+              <a href={s.href} rel="me">
+                {s.label}
+              </a>
+            </li>
           ))
         }
-      </h1>
-
-      <p class="blurb" data-hero-blurb data-hero-exit data-intro>{identity.blurb}</p>
-
-      <div class="g-ctas" aria-hidden="true">
-        <div class="g-cta" data-ghost="cta-primary"></div>
-        <div class="g-cta" data-ghost="cta-secondary"></div>
-      </div>
+      </ul>
     </div>
+  </div>
 
-    <div class="g-stats" aria-hidden="true">
-      {stats.map((s) => <div class="g-stat" data-ghost={`stat-${s.value}`} />)}
-    </div>
-
-    <ul class="traits" data-traits>
-      {traits.map((t) => <li class="trait" data-hero-trait data-intro>{t}</li>)}
+  <div class="container">
+    <ul class="proof" aria-label="Highlights">
+      {
+        proof.map((p) => (
+          <li>
+            <span class="value">
+              <Odometer value={p.value} mode="load" />
+              {p.unit && <span class="unit">{p.unit}</span>}
+            </span>
+            <span class="what">{p.label}</span>
+          </li>
+        ))
+      }
     </ul>
   </div>
 </section>
@@ -93,301 +89,317 @@ const headingLines = identity.heading.map((line) => {
 <style>
   .hero {
     position: relative;
-    /* The runway, and the denominator for every percentage in heroScroll.ts.
-       .hero-sticky is 100svh, so the sticky child unpins — and Record starts
-       entering from the bottom edge — at (200 - 100) / 200 = 50% of this
-       height. That 50% mark is the budget the whole scroll score has to fit
-       inside. At 300vh the score ended at 50% but the section ran to 66.7%,
-       which bought ~50vh of scrolling with an empty content column and a
-       portrait already blurred past reading. Lengthen this and you re-open
-       that dead zone; the beats below have to move with it. */
-    min-height: 200vh;
-
-    /* One source of truth for the portrait box — the glow layer reads it too,
-       so the light stays locked to the head at every viewport. Purely
-       viewport-WIDTH derived: a vh term would let the photo grow sideways on
-       tall windows and walk into the copy column. */
-    --portrait-size: clamp(17rem, 37vw, 48rem);
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 100svh;
+    padding-top: calc(var(--header-h) + 1.5rem);
+    overflow: clip;
+    view-timeline: --hero;
   }
 
-  /* ── Portrait + its key light ────────────────────────────── */
-  .portrait,
-  .glow {
-    position: fixed;
+  /* Graph paper: a faint grid that fades out from the top left. */
+  .paper {
+    position: absolute;
     inset: 0;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    padding-right: var(--edge);
-    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 3rem 3rem;
+    background-position: -1px -1px;
+    mask-image: radial-gradient(ellipse 90% 75% at 20% 30%, #000 20%, transparent 75%);
   }
 
-  /* No type ever crosses the photo now, so the old z-swap dance is gone:
-     glow 0 · portrait 1 · rail 2 · hero copy 3. */
-  .glow {
-    z-index: 0;
-  }
-  .glow::before {
-    content: '';
-    width: var(--portrait-size);
-    aspect-ratio: 1;
-    /* Head sits at ~56% x 34% of the square; the photo is mirrored below, so
-       the light has to mirror with it or the rim glows on the wrong cheek. */
-    background: radial-gradient(
-      closest-side at 44% 34%,
-      rgb(240 185 92 / 0.2),
-      rgb(240 185 92 / 0.06) 46%,
-      transparent 72%
-    );
-    transform: scale(1.7);
+  /* The same grid in the accent colour, visible only around the pointer. */
+  .paper.lit {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--accent) 55%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--accent) 55%, transparent) 1px, transparent 1px);
+    mask-image: radial-gradient(13rem circle at var(--mx, -50rem) var(--my, -50rem), #000, transparent 70%);
   }
 
   .portrait {
-    z-index: 1;
-    /* Safari: keep filter animation on its own layer or it flickers. */
-    will-change: filter, opacity;
-    transform: translateZ(0);
-    backface-visibility: hidden;
-  }
-  .portrait img {
-    /* The subject is in profile facing frame-right. Anchored to the right
-       edge unmirrored he looks off the page, away from every word on it;
-       mirrored, his eyeline runs back into the copy. The shirt is plain and
-       the crop is symmetric, so nothing in the frame reads as reversed. */
-    transform: scaleX(-1);
-    /* Square source, so height drives width — that keeps the svh cap from
-       letterboxing him inside a too-wide box on short windows. */
-    width: auto;
-    height: min(var(--portrait-size), 94svh);
-    /* Defeats the global img max-width, which would otherwise fight the
-       right-edge anchoring on narrow desktops. */
-    max-width: none;
+    position: absolute;
+    right: max(-6rem, calc((100vw - var(--container)) / 2 - 10rem));
+    bottom: 0;
+    width: min(88svh, 52rem);
     aspect-ratio: 1;
+  }
+
+  /* Rim light: the warm light already in the photo, plus the accent. */
+  .rim {
+    position: absolute;
+    inset: -10% -5% 0 5%;
+    background:
+      radial-gradient(38% 34% at 50% 32%, color-mix(in srgb, var(--amber) 34%, transparent), transparent 72%),
+      radial-gradient(45% 40% at 62% 58%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 75%);
+    filter: blur(20px);
+  }
+
+  .portrait :global(img) {
+    position: relative;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
+    object-position: bottom;
+    /* Mirrored so he faces the name. */
+    transform: scaleX(-1);
+    mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
   }
 
-  /* ── The shared grid ─────────────────────────────────────── */
-  .hero-sticky {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    min-height: 100svh;
+  .inner {
+    position: relative;
     display: grid;
-    /* Right column is left empty on purpose: it is the portrait's air. */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      'mark   .'
-      'copy   .'
-      'stats  .'
-      'traits .';
-    column-gap: clamp(1rem, 2.5vw, 3.5rem);
-    row-gap: clamp(0.6rem, 1.4vw, 1.8rem);
-    padding: clamp(1rem, 2vw, 2.4rem) var(--edge) clamp(1.4rem, 2.6vw, 3rem);
-
-    /* Nothing in this grid is clickable, but it paints above the rail (z 3
-       over z 2) — and at scroll 0 the rail's real nodes are FLIPped out to
-       sit INSIDE it, in the boxes the [data-ghost] elements reserve. Left
-       solid, this grid swallows every click meant for the wordmark and both
-       CTAs until the rail lands: the hit stops at .copy, since a ghost's own
-       pointer-events:none only forwards the hit to its parent.
-
-       Re-armed on the text below, so the only transparent regions are the
-       ghost boxes and the empty gutters — exactly where the flown-out nodes
-       need to be reachable. Doing it here rather than by raising the rail
-       above z 3 keeps paint order untouched: the rail has to stay under this
-       column so a CTA mid-flight never crosses the headline. */
-    pointer-events: none;
+    align-content: center;
+    gap: 1.5rem;
+    padding-block: 2rem;
   }
 
-  /* Selectable, hoverable, and the reason the cursor still finds body copy. */
-  .kicker,
-  .heading,
-  .blurb,
-  .traits {
-    pointer-events: auto;
-  }
-
-  /* ── Ghosts: invisible, purely positional ────────────────── */
-  .g-mark,
-  .g-stats,
-  .g-ctas {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .g-mark {
-    grid-area: mark;
-    align-self: start;
-    justify-self: start;
-    font-family: var(--f-display);
-    font-weight: 800;
-    /* Was 27vw, which clipped the Y off the right edge and left the wordmark
-       competing with the headline for the same job. At 6.4vw it reads as a
-       mark, fits the left column with room, and the FLIP into the rail is a
-       ~3x scale instead of ~12x — far better behaved at both ends. */
-    font-size: clamp(1.8rem, 6.4vw, 7rem);
-    line-height: 0.82;
-    letter-spacing: -0.055em;
-    white-space: nowrap;
-  }
-
-  /* ── Hero-only copy: this exits rather than flying ───────── */
-  .copy {
-    grid-area: copy;
-    align-self: center;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: clamp(0.9rem, 1.6vw, 2rem);
-  }
-
-  .kicker {
-    font-family: var(--f-mono);
-    font-size: var(--t-micro);
-    letter-spacing: 0.14em;
+  .rank {
+    font-size: var(--t-label);
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--ink-3);
-  }
-  /* The dot is a real child, not a ::before on .kicker — SplitText wraps the
-     text in line boxes, and a pseudo-element on the container would be left
-     stranded on a line of its own above them. */
-  .kdot {
-    display: inline-block;
-    width: 0.45em;
-    height: 0.45em;
-    margin-right: 0.8em;
-    vertical-align: 0.08em;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px rgb(38 201 192 / 0.14);
-  }
-
-  .heading {
-    font-family: var(--f-display);
-    font-weight: 800;
-    font-size: clamp(1.75rem, 3.3vw, 4.2rem);
-    line-height: 1.06;
-    letter-spacing: -0.045em;
-    color: var(--ink);
-  }
-  .hline {
-    display: block;
-  }
-  /* The only colored word in the hero copy. It is a Codeforces figure, which
-     is the entire meaning of this accent. */
-  .hnum {
-    color: var(--accent);
-  }
-
-  .blurb {
-    max-width: 36ch;
-    font-size: clamp(0.75rem, 0.92vw, 1.1rem);
-    line-height: 1.6;
     color: var(--ink-2);
   }
 
-  .g-ctas {
-    display: flex;
-    gap: 0.6rem;
-  }
-  .g-cta {
-    width: clamp(7rem, 9.5vw, 11.5rem);
-    height: clamp(2.4rem, 3vw, 3.6rem);
+  .now {
+    color: var(--cf-specialist);
+    font-weight: 700;
   }
 
-  .g-stats {
-    grid-area: stats;
-    align-self: end;
-    display: flex;
-    gap: clamp(0.8rem, 1.6vw, 2rem);
-  }
-  /* Scale mode ignores the ghost's height, so this value does not size the
-     flying card — it reserves the grid row. Set to roughly what the rail card
-     renders at once scaled (~1.6x), or the card would spill down into the
-     trait line at scroll 0. */
-  .g-stat {
-    width: clamp(7.5rem, 13vw, 15rem);
-    height: clamp(4rem, 6vw, 7rem);
+  .max {
+    color: #7d9dff;
+    font-weight: 700;
   }
 
-  /* One hairline row, not a glass panel — these are a footnote to the stats
-     above them, and a second bordered box in the corner would read as a
-     third competing element. */
-  .traits {
-    grid-area: traits;
-    align-self: end;
+  .sep {
+    margin-inline: 0.5rem;
+    color: var(--ink-3);
+  }
+
+  .name {
+    font-family: var(--f-mono);
+    font-size: var(--t-name);
+    font-weight: 800;
+    font-stretch: 112.5%;
+    line-height: 0.86;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    text-wrap: nowrap;
+  }
+
+  .line {
+    display: block;
+    overflow: clip;
+    overflow-clip-margin: 0.08em;
+    padding-bottom: 0.04em;
+  }
+
+  .line > span {
+    display: inline-block;
+  }
+
+  .line + .line > span {
+    color: var(--accent);
+  }
+
+  .lede {
+    max-width: 30rem;
+    color: var(--ink-2);
+    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+    line-height: 1.55;
+  }
+
+  .lede strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35em 0.85em;
+    gap: 0.75rem;
   }
-  .trait {
+
+  .socials {
+    margin-left: 0.75rem;
+  }
+
+  .socials a {
+    display: inline-block;
+    padding-block: 0.4rem;
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+  }
+
+  .proof {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin-bottom: 1.5rem;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--ground-2) 80%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .proof li {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding: 1rem 1.1rem;
+  }
+
+  .proof li:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+
+  .proof li:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .value {
+    display: flex;
+    align-items: baseline;
     font-family: var(--f-mono);
-    font-size: var(--t-micro);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+    font-weight: 700;
+    font-stretch: 100%;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .unit {
+    margin-left: 0.15em;
+    font-size: 0.5em;
+    font-weight: 500;
     color: var(--ink-3);
-    white-space: nowrap;
-  }
-  .trait + .trait::before {
-    content: '/';
-    margin-right: 0.85em;
-    color: rgb(231 237 242 / 0.22);
+    letter-spacing: 0;
   }
 
-  /* No hero scroll score runs under reduced motion, so the portrait would
-     otherwise sit fixed on top of every section below. Park it in the hero
-     and collapse the runway that only existed to drive choreography. */
-  @media (prefers-reduced-motion: reduce) {
-    .hero {
-      min-height: 100svh;
-    }
-    .portrait,
-    .glow {
-      position: absolute;
-    }
+  .what {
+    color: var(--ink-2);
+    font-size: var(--t-small);
+    line-height: 1.35;
   }
 
-  @media (max-width: 900px) {
+  /* Phones: the portrait sits on top, large, and the name overlaps its fade. */
+  @media (max-width: 55.99rem) {
     .hero {
+      grid-template-rows: auto auto;
       min-height: 0;
-      --portrait-size: 118vw;
     }
-    /* No scroll score below the breakpoint (main.ts gates it on width), so
-       the portrait is a static wash behind the copy rather than something
-       that dissolves. */
-    .portrait,
-    .glow {
-      position: absolute;
-      align-items: flex-start;
-      justify-content: center;
-      padding-right: 0;
-    }
+
     .portrait {
-      opacity: 0.22;
-    }
-    .portrait img {
-      filter: blur(22px);
-    }
-    .glow {
-      opacity: 0.75;
+      position: relative;
+      right: auto;
+      width: min(92vw, 34rem);
+      margin: 0 auto -32%;
+      grid-row: 1;
     }
 
-    .hero-sticky {
-      position: static;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1.2rem;
-      padding: clamp(2rem, 9vw, 3.5rem) var(--edge) clamp(2rem, 8vw, 3rem);
+    .portrait :global(img) {
+      mask-image: linear-gradient(to bottom, #000 55%, transparent 92%);
     }
-    /* Ghosts carry no meaning without the FLIP. */
-    .g-mark,
-    .g-stats,
-    .g-ctas {
-      display: none;
+
+    .inner {
+      grid-row: 2;
+      padding-top: 0;
+    }
+
+    .proof {
+      margin-top: 0.5rem;
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .inner {
+      padding-right: 40%;
+    }
+
+    .proof {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .proof li:nth-child(-n + 2) {
+      border-bottom: 0;
+    }
+
+    .proof li:not(:last-child) {
+      border-right: 1px solid var(--line);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .line > span {
+      animation: name-rise 1s var(--ease-out) backwards;
+    }
+
+    .line + .line > span {
+      animation-delay: 110ms;
+    }
+
+    .portrait {
+      animation: portrait-in 1.2s var(--ease-out) 80ms backwards;
+    }
+
+    .rim {
+      animation: rim-in 1.8s ease 200ms backwards;
+    }
+
+    .proof {
+      animation: enter 0.9s var(--ease-out) 550ms backwards;
+    }
+
+    /* Leaving the hero: the portrait drifts up and the name narrows. */
+    @supports (animation-timeline: view()) {
+      .portrait :global(img) {
+        animation: portrait-drift linear both;
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 100%;
+      }
+
+      .name {
+        animation: name-narrow linear both;
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 80%;
+      }
+    }
+  }
+
+  @keyframes name-rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+
+  @keyframes portrait-in {
+    from {
+      clip-path: inset(30% 0 0 0);
+      transform: translateY(3rem);
+    }
+  }
+
+  @keyframes rim-in {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+  }
+
+  @keyframes portrait-drift {
+    to {
+      transform: scaleX(-1) translateY(-12%) scale(1.06);
+    }
+  }
+
+  @keyframes name-narrow {
+    to {
+      font-stretch: 75%;
+      letter-spacing: 0.02em;
     }
   }
 </style>

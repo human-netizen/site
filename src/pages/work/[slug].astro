@@ -1,0 +1,327 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Frame from '../../components/ui/Frame.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects', ({ data }) => data.featured)).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return projects.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+const { entry, next } = Astro.props;
+const { title, summary, role, period, status, stack, links, image, tone } = entry.data;
+const { Content } = await render(entry);
+const urlFor = (l: typeof links) => (l.live ? new URL(l.live).host : l.code.replace(/^https:\/\//, ''));
+---
+
+<Base title={`${title} · Niloy Das`} description={summary} type="article">
+  <article class="case" style={`--tone: var(--cf-${tone})`}>
+    <header class="container head">
+      <p class="back"><a href="/#work"><span aria-hidden="true">←</span> All projects</a></p>
+      <p class="label enter"><span class="idx">A</span> Case study</p>
+      <h1 class="title" style={`view-transition-name: title-${entry.id}`}>{title}</h1>
+      <p class="summary enter" style="--delay:120">{summary}</p>
+      <div class="actions enter" style="--delay:200">
+        {links.live && <a class="btn btn-primary" href={links.live}>Open the live demo <span aria-hidden="true">↗</span></a>}
+        <a class:list={['btn', { 'btn-primary': !links.live }]} href={links.code}>Source on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+      {links.liveNote && <p class="note">{links.liveNote}</p>}
+    </header>
+
+    {
+      image && (
+        <div class="container cover">
+          <Frame
+            src={image.src}
+            alt={image.alt}
+            url={urlFor(links)}
+            position={image.position}
+            name={`shot-${entry.id}`}
+            sizes="(min-width: 80rem) 1216px, calc(100vw - 2.5rem)"
+            eager
+          />
+        </div>
+      )
+    }
+
+    <div class="container body">
+      <aside class="facts" aria-label="Project facts">
+        <dl>
+          <div><dt>Role</dt><dd>{role}</dd></div>
+          <div><dt>When</dt><dd>{period}</dd></div>
+          {status && <div><dt>Status</dt><dd>{status}</dd></div>}
+          <div><dt>Stack</dt><dd>{stack.join(', ')}</dd></div>
+        </dl>
+      </aside>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    <nav class="container next" aria-label="Next project">
+      <a class="next-link" href={`/work/${next.id}/`} data-glow style={`--tone: var(--cf-${next.data.tone})`}>
+        <span class="next-text">
+          <span class="label">Next project</span>
+          <span class="next-title" style={`view-transition-name: title-${next.id}`}>{next.data.title}</span>
+          <span class="next-summary">{next.data.summary}</span>
+          <span class="next-go" aria-hidden="true">Read the case study <span class="arrow">→</span></span>
+        </span>
+        {
+          next.data.image && (
+            <Frame
+              class="next-shot"
+              src={next.data.image.src}
+              alt=""
+              url={urlFor(next.data.links)}
+              position={next.data.image.position}
+              name={`shot-${next.id}`}
+              sizes="(min-width: 64rem) 560px, calc(100vw - 2.5rem)"
+            />
+          )
+        }
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .head {
+    display: grid;
+    gap: 1.5rem;
+    padding-top: calc(var(--header-h) + clamp(2rem, 1.5rem + 3vw, 4rem));
+  }
+
+  .back a {
+    color: var(--ink-2);
+    font-size: var(--t-small);
+    text-decoration: none;
+  }
+
+  .back a:hover {
+    color: var(--accent);
+  }
+
+  .head .label .idx {
+    border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+    color: var(--tone);
+  }
+
+  .title {
+    width: fit-content;
+    font-family: var(--f-mono);
+    font-size: clamp(3rem, 1.5rem + 7vw, 7.5rem);
+    font-weight: 800;
+    font-stretch: 100%;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+
+  .summary {
+    max-width: 44rem;
+    color: var(--ink-2);
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .actions .btn-primary {
+    background: var(--tone);
+    border-color: var(--tone);
+    color: var(--ground);
+  }
+
+  .note {
+    margin-top: -0.75rem;
+    color: var(--ink-3);
+    font-size: var(--t-small);
+  }
+
+  .cover {
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+
+  .body {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: clamp(3rem, 2rem + 3vw, 5rem);
+  }
+
+  .facts dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 1.25rem 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 1.25rem;
+    background: var(--ground-2);
+  }
+
+  .facts dt {
+    color: var(--ink-3);
+    font-family: var(--f-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .facts dd {
+    margin-top: 0.25rem;
+  }
+
+  @media (min-width: 64rem) {
+    .body {
+      grid-template-columns: 16rem 1fr;
+      gap: 5rem;
+    }
+
+    .facts {
+      align-self: start;
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+
+    .facts dl {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .prose {
+    max-width: 46rem;
+  }
+
+  .prose :global(h2) {
+    margin-top: 3.5rem;
+    margin-bottom: 1rem;
+    font-family: var(--f-mono);
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+    font-weight: 800;
+    font-stretch: 100%;
+    letter-spacing: -0.04em;
+  }
+
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin-bottom: 1.1rem;
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+  }
+
+  .prose :global(strong) {
+    color: var(--ink);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 1.25rem;
+  }
+
+  .prose :global(li::marker) {
+    color: var(--tone);
+  }
+
+  .prose :global(code) {
+    font-family: var(--f-mono);
+    font-size: 0.85em;
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--raised-2);
+    color: var(--ink);
+  }
+
+  .prose :global(img) {
+    width: 100%;
+    margin-block: 1.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+  }
+
+  .next {
+    margin-top: var(--section-gap);
+  }
+
+  .next-link {
+    display: grid;
+    gap: 2rem;
+    padding: clamp(1.25rem, 0.5rem + 3vw, 2.5rem);
+    border: 1px solid var(--line-strong);
+    border-radius: 1.5rem;
+    background:
+      radial-gradient(60% 80% at 100% 0%, color-mix(in srgb, var(--tone) 12%, transparent), transparent 70%),
+      var(--ground-2);
+    text-decoration: none;
+  }
+
+  .next-link:hover {
+    color: inherit;
+    border-color: color-mix(in srgb, var(--tone) 50%, transparent);
+  }
+
+  .next-text {
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+  }
+
+  .next-title {
+    width: fit-content;
+    font-family: var(--f-mono);
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+    font-weight: 800;
+    font-stretch: 100%;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+
+  .next-summary {
+    color: var(--ink-2);
+  }
+
+  .next-go {
+    color: var(--tone);
+    font-weight: 600;
+  }
+
+  @media (min-width: 64rem) {
+    .next-link {
+      grid-template-columns: 1fr 1.1fr;
+      align-items: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .next-link:hover .arrow {
+      transform: translateX(0.3rem);
+    }
+
+    @supports (animation-timeline: view()) {
+      .prose :global(img) {
+        animation: shot-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 80%;
+      }
+    }
+  }
+
+  @keyframes shot-in {
+    from {
+      clip-path: inset(12% 6% 12% 6% round var(--radius));
+      opacity: 0.3;
+    }
+  }
+</style>

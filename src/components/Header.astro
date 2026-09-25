@@ -1,0 +1,231 @@
+---
+import { identity, nav } from '../content/site';
+---
+
+<header class="site-header">
+  <div class="bar">
+    <a class="mark" href="/">
+      <span class="badge" aria-hidden="true">ND</span>
+      <span class="mark-name">{identity.name}</span>
+    </a>
+    <nav class="site-nav" aria-label="Main" data-nav>
+      <ul class="nav">
+        {
+          nav.map((item, i) => (
+            <li>
+              <a href={item.href} data-section={item.href.split('#')[1]}>
+                <span class="nav-idx" aria-hidden="true">
+                  {'ABCD'[i]}
+                </span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <span class="ind" aria-hidden="true"></span>
+    </nav>
+    <a class="btn resume" href={identity.resume} type="application/pdf">Résumé <span class="arrow" aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0.75rem 0 auto;
+    z-index: 50;
+    padding-inline: 0.75rem;
+    pointer-events: none;
+  }
+
+  .bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 3.5rem;
+    margin-inline: auto;
+    padding: 0.4rem 0.4rem 0.4rem 0.5rem;
+    border-radius: 999px;
+    pointer-events: auto;
+  }
+
+  /* The fill and blur live on a pseudo-element: backdrop-filter on the bar itself
+     would trap the phone dock (position: fixed) inside the bar. */
+  .bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--line-strong);
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--ground-2) 90%, transparent);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .mark {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-right: 0.5rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: var(--f-mono);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    font-stretch: 112.5%;
+  }
+
+  .nav {
+    position: relative;
+    display: flex;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav a {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav a:hover,
+  .nav a[aria-current] {
+    color: var(--ink);
+  }
+
+  .nav-idx {
+    font-family: var(--f-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* Pill that slides behind the current section's link. */
+  .ind {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: 2.5rem;
+    width: var(--w, 0);
+    border-radius: 999px;
+    background: var(--raised-2);
+    border: 1px solid var(--line);
+    opacity: var(--o, 0);
+    transform: translate(var(--x, 0), -50%);
+    pointer-events: none;
+  }
+
+  .resume {
+    min-height: 2.5rem;
+    padding: 0.4rem 1rem;
+    font-size: 0.9375rem;
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--ground);
+  }
+
+  .resume:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .site-nav {
+    position: relative;
+  }
+
+  /* Phones and small tablets: the bar keeps the name and résumé, and the nav
+     becomes a dock at the bottom of the screen, within thumb reach. */
+  @media (max-width: 55.99rem) {
+    .bar {
+      width: 100%;
+    }
+
+    .site-nav {
+      position: fixed;
+      left: 50%;
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      padding: 0.3rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--ground-2) 92%, transparent);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      box-shadow: 0 12px 30px -10px rgb(0 0 0 / 0.7);
+    }
+
+    .nav a {
+      padding: 0.4rem 0.7rem;
+      font-size: 0.8125rem;
+    }
+
+    .nav-idx {
+      display: none;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    .nav a {
+      padding-inline: 0.55rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ind {
+      transition:
+        transform 0.45s var(--ease-out),
+        width 0.45s var(--ease-out),
+        opacity 0.3s ease;
+    }
+
+    /* Over the hero the bar is nearly bare; it fills in over the first 120px of scroll. */
+    @supports (animation-timeline: scroll()) {
+      .bar::before {
+        animation: bar-fill linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 120px;
+      }
+    }
+  }
+
+  @keyframes bar-fill {
+    from {
+      background: color-mix(in srgb, var(--ground-2) 25%, transparent);
+      border-color: var(--line);
+    }
+  }
+</style>
+
+<style is:global>
+  @media (max-width: 55.99rem) {
+    body {
+      padding-bottom: 5rem;
+    }
+  }
+</style>

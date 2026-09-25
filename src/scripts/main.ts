@@ -1,207 +1,156 @@
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
+// Progressive enhancements. The page is complete without this file.
+export {};
 
-import { playIntro, skipIntro } from './engine/intro';
-import { initGhosts, rebuildGhosts } from './engine/ghost';
-import { initHeroScroll, prepareHeroExit } from './engine/heroScroll';
-import { buildThreads, rebuildThreads, initTimelineCards } from './engine/threads';
-import { initFluid } from './engine/fluid';
-import { initCursor } from './engine/cursor';
-import {
-  initLabels,
-  initTextReveals,
-  initFadeUps,
-  initCharScrub,
-  initCounters,
-  initBars,
-  initRail,
-  initRailStatic,
-} from './engine/scroll';
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-gsap.registerPlugin(ScrollTrigger);
+// ── Copy email ──────────────────────────────────────────────
+// The button ships hidden and appears only when the Clipboard API exists,
+// so the mailto link is always the baseline.
+const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+const copyLabel = copy?.querySelector<HTMLElement>('[data-copy-label]');
+const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
 
-const DESKTOP = 900;
-const isDesktop = () => window.innerWidth >= DESKTOP;
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* ── Smooth scroll ───────────────────────────────────────────── */
-
-let lenis: Lenis | null = null;
-
-function initLenis() {
-  if (reduced()) return;
-
-  lenis = new Lenis({
-    // Deliberately short. Long durations read as floaty; this stays responsive.
-    duration: 0.4,
-    easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    smoothWheel: true,
-  });
-
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((time) => lenis?.raf(time * 1000));
-  gsap.ticker.lagSmoothing(0);
-}
-
-/* ── Anchor links routed through Lenis ───────────────────────── */
-
-function initAnchors() {
-  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      const id = a.getAttribute('href');
-      if (!id || id === '#') return;
-      const target = document.querySelector(id);
-      if (!target) return;
-      e.preventDefault();
-      if (lenis) lenis.scrollTo(target as HTMLElement, { offset: 0 });
-      else target.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' });
-    });
+if (copy && copyLabel && copyStatus && navigator.clipboard) {
+  copy.hidden = false;
+  let timer: number | undefined;
+  copy.addEventListener('click', async () => {
+    const text = copy.dataset.copy ?? '';
+    try {
+      await navigator.clipboard.writeText(text);
+      copyLabel.textContent = 'Copied';
+      copy.classList.add('is-copied');
+      copyStatus.textContent = 'Email address copied to the clipboard.';
+    } catch {
+      copyStatus.textContent = `Couldn’t copy. The address is ${text}.`;
+    }
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      copyLabel.textContent = 'Copy address';
+      copy.classList.remove('is-copied');
+      copyStatus.textContent = '';
+    }, 3000);
   });
 }
 
-/* ── Active nav link tracking ────────────────────────────────── */
+// ── Current section in the nav ──────────────────────────────
+const nav = document.querySelector<HTMLElement>('[data-nav]');
+const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav] a[data-section]')];
+const sections = navLinks
+  .map((a) => document.getElementById(a.dataset.section!))
+  .filter((s): s is HTMLElement => s !== null);
 
-function initNavState() {
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
-  if (!links.length) return;
-
-  links.forEach((link) => {
-    const id = link.getAttribute('href');
-    if (!id || id === '#') return;
-    const section = document.querySelector(id);
-    if (!section) return;
-
-    ScrollTrigger.create({
-      trigger: section,
-      start: 'top 45%',
-      end: 'bottom 45%',
-      onToggle: ({ isActive }) => link.classList.toggle('is-active', isActive),
-    });
-  });
+if (nav && sections.length) {
+  let current: string | null = null;
+  const place = () => {
+    const link = navLinks.find((a) => a.dataset.section === current);
+    navLinks.forEach((a) => (a === link ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    nav.style.setProperty('--o', link ? '1' : '0');
+    if (link) {
+      nav.style.setProperty('--x', `${link.offsetLeft}px`);
+      nav.style.setProperty('--w', `${link.offsetWidth}px`);
+    }
+  };
+  const visible = new Set<string>();
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id);
+      current = sections.find((s) => visible.has(s.id))?.id ?? null;
+      place();
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  sections.forEach((s) => io.observe(s));
+  addEventListener('resize', place);
 }
 
-/* ── Copy-to-clipboard on the email row ──────────────────────── */
+// ── Pointer glow ────────────────────────────────────────────
+// Surfaces marked data-glow get a soft light that follows the pointer, and the
+// hero's graph paper lights up around it. The native cursor is untouched.
+if (finePointer) {
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  let frame = 0;
+  let last: PointerEvent | null = null;
 
-function initClipboard() {
-  document.querySelectorAll<HTMLElement>('[data-copy]').forEach((el) => {
-    el.addEventListener('click', async () => {
-      const value = el.dataset.copy;
-      if (!value) return;
-      try {
-        await navigator.clipboard.writeText(value);
-        el.classList.add('is-copied');
-        window.setTimeout(() => el.classList.remove('is-copied'), 1600);
-      } catch {
-        // Clipboard can be blocked by permissions; the address is visible
-        // on the page regardless, so there is nothing to recover from.
+  const paint = () => {
+    frame = 0;
+    if (!last) return;
+    const target = (last.target as Element | null)?.closest?.<HTMLElement>('[data-glow]');
+    if (target) {
+      const r = target.getBoundingClientRect();
+      target.style.setProperty('--gx', `${last.clientX - r.left}px`);
+      target.style.setProperty('--gy', `${last.clientY - r.top}px`);
+    }
+    if (hero) {
+      const r = hero.getBoundingClientRect();
+      if (last.clientY < r.bottom) {
+        hero.style.setProperty('--mx', `${last.clientX - r.left}px`);
+        hero.style.setProperty('--my', `${last.clientY - r.top}px`);
       }
-    });
+    }
+  };
+
+  addEventListener(
+    'pointermove',
+    (e) => {
+      last = e;
+      if (!frame) frame = requestAnimationFrame(paint);
+    },
+    { passive: true },
+  );
+}
+
+// ── Rating graph probe ──────────────────────────────────────
+// Per-contest details load on first hover from a static JSON file.
+const graph = document.querySelector<HTMLElement>('[data-graph]');
+
+if (graph && finePointer) {
+  type Point = [t: number, rating: number, old: number, rank: number, contest: string];
+  const plot = graph.querySelector<HTMLElement>('.plot')!;
+  const probe = graph.querySelector<HTMLElement>('.probe')!;
+  const dot = probe.querySelector<HTMLElement>('.probe-dot')!;
+  const contest = probe.querySelector<HTMLElement>('.tip-contest')!;
+  const detail = probe.querySelector<HTMLElement>('.tip-detail')!;
+  const [t0, t1, lo, hi] = ['t0', 't1', 'lo', 'hi'].map((k) => Number(graph.dataset[k]));
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  let points: Point[] | null = null;
+  let loading: Promise<void> | null = null;
+  let inside = false;
+
+  const load = () =>
+    (loading ??= fetch('/cf-points.json')
+      .then((r) => r.json())
+      .then((p: Point[]) => void (points = p))
+      .catch(() => void (loading = null)));
+
+  const show = (clientX: number) => {
+    if (!points || !inside) return;
+    const r = plot.getBoundingClientRect();
+    const t = t0 + ((clientX - r.left) / r.width) * (t1 - t0);
+    let a = 0;
+    let b = points.length - 1;
+    while (b - a > 1) {
+      const m = (a + b) >> 1;
+      points[m][0] < t ? (a = m) : (b = m);
+    }
+    const [pt, rating, old, rank, name] = t - points[a][0] < points[b][0] - t ? points[a] : points[b];
+    const x = (pt - t0) / (t1 - t0);
+    const d = new Date(pt);
+    const delta = rating - old;
+    probe.hidden = false;
+    probe.style.left = `${x * 100}%`;
+    probe.classList.toggle('flip', x > 0.55);
+    dot.style.top = `${((hi - rating) / (hi - lo)) * 100}%`;
+    contest.textContent = name;
+    detail.textContent = `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()} · rank ${rank.toLocaleString('en-US')} · ${delta >= 0 ? '+' : '−'}${Math.abs(delta)} → ${rating}`;
+  };
+
+  plot.addEventListener('pointerenter', (e) => {
+    inside = true;
+    void load().then(() => show(e.clientX));
+  });
+  plot.addEventListener('pointermove', (e) => show(e.clientX));
+  plot.addEventListener('pointerleave', () => {
+    inside = false;
+    probe.hidden = true;
   });
 }
-
-/* ── Boot ────────────────────────────────────────────────────── */
-
-function boot() {
-  // The inline head script already dropped .no-js before first paint. This
-  // stamp tells its failsafe that the module did in fact arrive, and re-drops
-  // the class in case that failsafe fired first on a very slow load.
-  document.documentElement.setAttribute('data-booted', '');
-  document.documentElement.classList.remove('no-js');
-
-  initLenis();
-  initAnchors();
-  initClipboard();
-  initNavState();
-
-  if (reduced()) {
-    skipIntro();
-    initRailStatic();
-    initTimelineCards();
-    return;
-  }
-
-  // Arms itself on the first mouse or pen movement; costs one idle listener on
-  // touch-only devices. Deliberately not behind a pointer media query — see
-  // the note in fluid.ts. Falls back to the canvas-2D trail without WebGL2.
-  initFluid();
-  // Same arming gate, and deliberately after the fluid: both are pointer
-  // decoration, and reduced-motion users have already returned above with the
-  // native arrow left intact.
-  initCursor();
-
-  // Scroll-linked work runs at every width.
-  initLabels();
-  initTextReveals();
-  initFadeUps();
-  initCharScrub();
-  initCounters();
-  initBars();
-  initTimelineCards();
-
-  if (isDesktop()) {
-    // Split the hero paragraphs before anything measures them, so the intro
-    // and the exit tween operate on the same line boxes.
-    prepareHeroExit();
-    playIntro();
-    initGhosts();
-    initHeroScroll();
-    initRail();
-    // Threads measure card positions, so they go last — after the rail has
-    // pinned and the layout has settled.
-    buildThreads();
-  } else {
-    skipIntro();
-    initRailStatic();
-  }
-
-  ScrollTrigger.refresh();
-}
-
-/* Wait for fonts before measuring — a fallback face has different metrics,
-   which would put every FLIP ghost and every split line in the wrong place. */
-function ready() {
-  if (document.fonts?.ready) {
-    document.fonts.ready.then(() => requestAnimationFrame(boot));
-  } else {
-    requestAnimationFrame(boot);
-  }
-}
-
-/* DOM-ready, not window.load. Now that [data-intro] stays hidden until the
-   intro runs, gating on load would hold the hero blank until the 1254px
-   portrait finished downloading. Fonts are the only thing measurement
-   actually depends on, and ready() already waits for those. This module is
-   type=module, so it executes after parsing — readyState is past 'loading'
-   in the normal case and boot starts immediately. */
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', ready, { once: true });
-} else {
-  ready();
-}
-
-/* Images that land after boot (the portrait, the work cards) change section
-   heights underneath triggers that have already measured. */
-window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
-
-/* ── Resize ──────────────────────────────────────────────────── */
-
-let lastWidth = window.innerWidth;
-let resizeTimer: number;
-
-window.addEventListener(
-  'resize',
-  () => {
-    if (window.innerWidth === lastWidth) return; // ignore mobile URL-bar resizes
-    lastWidth = window.innerWidth;
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(() => {
-      if (isDesktop() && !reduced()) {
-        rebuildGhosts();
-        rebuildThreads();
-      }
-      ScrollTrigger.refresh();
-    }, 150);
-  },
-  { passive: true },
-);

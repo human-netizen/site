@@ -1,6 +1,6 @@
 # niloy.is-a.dev
 
-My portfolio. One static page — Astro, GSAP, Lenis, no framework runtime.
+My portfolio: a static Astro site. Motion is CSS (scroll-driven animations and view transitions), plus one 1.5 KB script for the copy button, the nav indicator, pointer glows and the graph tooltip. Everything is readable without JavaScript.
 
 Live at **[niloy.is-a.dev](https://niloy.is-a.dev)**
 
@@ -8,51 +8,47 @@ Live at **[niloy.is-a.dev](https://niloy.is-a.dev)**
 
 ```bash
 npm install
-npm run dev       # localhost:4321
-npm run build     # → dist/
-npm run preview   # serve dist/
+npm run dev          # localhost:4321
+npm run build        # -> dist/
+npm run preview      # serve dist/
+npm run check        # astro check (types and templates)
+npm test             # Playwright + axe against the built site (run `npm run build` first)
 ```
 
-Needs Node 22.12 or newer.
+Needs Node 22.12 or newer. Tests use your installed Chrome locally; CI installs Playwright's Chromium.
 
-## Structure
-
-Everything on the page comes out of one typed file — identity, Codeforces
-figures, projects, timeline, contest placements. The components read from it, so
-nothing is written into markup twice.
+## Where things live
 
 ```
 src/
-├─ content/site.ts        all page content
-├─ pages/index.astro
-├─ layouts/Base.astro
-├─ components/            Sidebar · Hero · Record · Work · Timeline · Contact
-├─ styles/tokens.css      palette, type scale, shared primitives
-└─ scripts/
-   ├─ main.ts             boot, Lenis, nav state, resize
-   └─ engine/             split · intro · ghost · scroll
+├─ content/site.ts            identity, placements, education, skills, background
+├─ content/projects/*.md      one file per project; featured ones get a case-study page
+├─ content.config.ts          schema for the projects collection
+├─ data/codeforces.json       Codeforces figures and rating history (generated)
+├─ assets/                    portrait and project images, optimised by astro:assets
+├─ components/                Header, Hero, Projects, ProjectPanel, Contests, RatingGraph, About, Contact, Footer; ui/ holds Frame and Odometer
+├─ pages/                     index, work/[slug] case studies, 404
+├─ scripts/main.ts            copy button, nav indicator, pointer glow, graph tooltip
+├─ pages/cf-points.json.ts    per-contest data for the graph tooltip, fetched on first hover
+└─ styles/global.css          tokens and shared styles
+public/                       résumé PDF, favicons, og.png, robots.txt
+scripts/                      data and asset generators (below)
+tests/site.spec.ts            the release checks
 ```
 
-## Why it looks like this
+## Updating content
 
-The palette is the Codeforces rating ladder. Specialist cyan `#26c9c0` is the
-accent because it's my current rank; Expert blue `#4f7cff` is my peak. Dark by
-choice — I wanted a terminal, not a document.
+- **Codeforces figures:** `npm run cf:refresh` fetches the Codeforces API and rewrites `src/data/codeforces.json`. A weekly GitHub Action does the same and commits when a figure changes, which triggers a Vercel deploy. Builds never call the API.
+- **Projects:** edit or add a Markdown file in `src/content/projects/`. Set `featured: true` for a card with an image and a case-study page; the Markdown body is the case study.
+- **Résumé:** replace `public/niloy-das-resume.pdf`.
+- **Share image and favicons:** `npm run og` and `npm run icons` regenerate `public/og.png` and the favicon set.
 
-Martian Mono for display and data, Archivo for body, both self-hosted through
-Fontsource so there's no CDN request at runtime. Every dimension is a `clamp()`,
-which leaves the layout viewport-locked with no desktop breakpoints — just one
-switch at 900px for mobile.
+## Design
 
-## Motion
+The concept is a contest room. Sections are labelled like problems (A · Work, B · Contests…), the palette is the Codeforces rating ladder (Specialist cyan is the accent because it is my current rank), and each project and the rating graph use the rank colours. Display type is Martian Mono set wide; its width axis (75–112.5%) is what the name, the email and the project titles stretch and compress. Archivo for text. Both are self-hosted through Fontsource.
 
-The hero plays a ~2.6s entrance on load. As you scroll it, the sidebar's
-elements start at hero scale and morph back into the rail: each is measured
-against an invisible ghost sitting in the hero grid, then scrubbed home. Nothing
-is cloned or re-parented mid-flight, so the sidebar is interactive the moment it
-lands. Below the fold the sections reveal on scroll — masked lines, counters
-that roll into place, contest bars, and a work rail that pins and runs sideways.
+Motion rules: nothing starts hidden waiting for a script; scroll-linked motion is tied to scroll position, so it can't get stuck; everything sits inside `prefers-reduced-motion: no-preference`, and browsers without scroll-driven animations (Firefox today) get the finished static design. The native cursor is never replaced.
 
-None of it is load-bearing. The page renders without JavaScript, and
-`prefers-reduced-motion` skips the intro, the morph and the horizontal rail
-outright — Lenis never initialises at all.
+## Checks
+
+`npm test` covers: content present with JavaScript off and with reduced motion, nothing animating under reduced motion, nothing stuck hidden after scrolling, stacked panels never covering a focused link, unique view-transition names, first-load JS ≤ 4 KB gzipped, no horizontal overflow from 320px to 1920px, keyboard order and the skip link, no text under 12px, axe with no serious violations, alt text, the copy button, and the head tags for search and sharing. CI also runs `astro check` and checks external links with lychee.

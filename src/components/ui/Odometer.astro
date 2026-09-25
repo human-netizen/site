@@ -1,0 +1,34 @@
+---
+// A number whose digits roll into place. Screen readers get the plain value;
+// the reels are decorative. With reduced motion the digits simply sit still.
+interface Props {
+  value: string;
+  mode?: 'load' | 'scroll';
+  class?: string;
+}
+
+const { value, mode = 'scroll', class: cls } = Astro.props;
+const digits = '01234567890123456789'.split('');
+let n = 0;
+---
+
+<span class:list={['odo', mode, cls]}>
+  <span class="visually-hidden">{value}</span>
+  <span class="reel" aria-hidden="true">
+    {
+      [...value].map((c) =>
+        /\d/.test(c) ? (
+          <span class="col" style={`--d:${10 + Number(c)};--i:${n++}`}>
+            <span class="strip">
+              {digits.map((d) => (
+                <span>{d}</span>
+              ))}
+            </span>
+          </span>
+        ) : (
+          <span class="sep">{c}</span>
+        ),
+      )
+    }
+  </span>
+</span>

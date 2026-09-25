@@ -28,3 +28,7 @@ pnpm-debug.log*
 
 # unused duplicate of public/img/bg.png
 src/bg.png
+
+# playwright
+test-results/
+playwright-report/

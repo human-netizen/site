@@ -1,0 +1,521 @@
+/* Palette: the Codeforces rating ladder. Specialist cyan (current rank) is the
+   accent; the other ranks tint the graph and each project. */
+
+@import '@fontsource-variable/archivo';
+/* The "standard" file carries both the weight and the width axis (75–112.5%). */
+@import '@fontsource-variable/martian-mono/standard.css';
+
+:root {
+  color-scheme: dark;
+
+  --ground: #0a0c0e;
+  --ground-2: #0f1215;
+  --raised: #161b1f;
+  --raised-2: #1c2227;
+
+  --ink: #e7edf2;
+  --ink-2: #9aa8b4;
+  --ink-3: #808c98;
+  --line: rgb(231 237 242 / 0.1);
+  --line-strong: rgb(231 237 242 / 0.2);
+
+  --cf-newbie: #918f8e;
+  --cf-pupil: #4dae60;
+  --cf-specialist: #26c9c0;
+  --cf-expert: #4f7cff;
+  --cf-cm: #b05be0;
+  --cf-master: #ff9f1a;
+  --cf-red: #ff4d4d;
+  --amber: #f0a04b;
+
+  --accent: var(--cf-specialist);
+  --on-accent: #04120f;
+
+  --f-body: 'Archivo Variable', system-ui, sans-serif;
+  --f-mono: 'Martian Mono Variable', ui-monospace, monospace;
+
+  --t-label: 0.8125rem;
+  --t-small: 0.875rem;
+  --t-body: 1.0625rem;
+  --t-h3: 1.25rem;
+  --t-display: clamp(2.5rem, 1.4rem + 4.4vw, 5.25rem);
+  --t-name: clamp(4.25rem, 2rem + 10vw, 11rem);
+
+  --container: 76rem;
+  --gutter: 1.25rem;
+  --header-h: 5rem;
+  --radius: 0.75rem;
+  --section-gap: clamp(6rem, 4rem + 6vw, 10rem);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--ground);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Film grain so large dark areas don't read as flat. Static, 5% white noise. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+dl,
+dd,
+ul,
+ol {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: var(--t-h3);
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+[id] {
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ── Shared building blocks ─────────────────────────────── */
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--section-gap) 0;
+}
+
+/* Section label styled as a contest problem index: "A · Work". */
+.label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--f-mono);
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.label .idx {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 0.4rem;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--line-strong), transparent);
+}
+
+.display {
+  font-family: var(--f-mono);
+  font-size: var(--t-display);
+  font-weight: 800;
+  font-stretch: 112.5%;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.section-head {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
+}
+
+.section-head .lede {
+  max-width: 42rem;
+  color: var(--ink-2);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+}
+
+.mono {
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.small {
+  font-size: var(--t-small);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 3rem;
+  padding: 0.7rem 1.3rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  background: transparent;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--accent) 82%, white);
+  color: var(--on-accent);
+}
+
+.arrow {
+  display: inline-block;
+}
+
+.link-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Surfaces with a pointer-following glow (the script sets --gx/--gy). */
+[data-glow] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-glow]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    28rem circle at var(--gx, 50%) var(--gy, -40%),
+    color-mix(in srgb, var(--tone, var(--accent)) 13%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+[data-glow]:hover::before {
+  opacity: 1;
+}
+
+/* ── Browser frame around screenshots ──────────────────── */
+
+.frame {
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.04) inset,
+    0 30px 60px -30px rgb(0 0 0 / 0.8);
+}
+
+.frame-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  height: 2.25rem;
+  padding-inline: 0.9rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--raised-2);
+}
+
+.frame-dots {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.frame-dots i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.frame-url {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--ground-2);
+  color: var(--ink-3);
+  font-family: var(--f-mono);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* min-width: 0 stops the aspect-ratio box from sizing itself to the image. */
+.frame-shot {
+  min-width: 0;
+  aspect-ratio: 16 / 10;
+  overflow: clip;
+  background: var(--ground-2);
+}
+
+.frame-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Odometer digits ───────────────────────────────────── */
+
+.odo {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.odo .reel {
+  display: inline-flex;
+  user-select: none;
+}
+
+.odo .col {
+  display: inline-block;
+  height: 1.1em;
+  overflow: clip;
+}
+
+.odo .strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d) * -1.1em));
+}
+
+.odo .strip > span,
+.odo .sep {
+  height: 1.1em;
+  line-height: 1.1;
+}
+
+/* ── Motion ────────────────────────────────────────────── */
+/* Everything above is the finished, static design. Motion only layers on top,
+   only when the visitor hasn't asked for reduced motion. Scroll-linked motion
+   is tied to scroll position, so nothing can get stuck hidden. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0.55s;
+    animation-timing-function: var(--ease-in-out);
+  }
+
+  a,
+  .btn,
+  .arrow {
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      text-decoration-color 0.15s ease,
+      transform 0.3s var(--ease-out);
+  }
+
+  a:hover .arrow,
+  .btn:hover .arrow {
+    transform: translateX(0.25rem);
+  }
+
+  /* Load-time entrance: rises from below. Content is readable within ~0.6s. */
+  .enter {
+    animation: enter 0.8s var(--ease-out) backwards;
+    animation-delay: calc(var(--delay, 0) * 1ms);
+  }
+
+  .odo.load .strip {
+    animation: odo-roll 1.4s var(--ease-out) backwards;
+    animation-delay: calc(400ms + var(--i) * 90ms);
+  }
+}
+
+/* Starts at a sliver of opacity, not zero: Chrome ignores opacity-0 content when
+   timing the largest paint, so a true fade-from-zero would delay LCP. */
+@keyframes enter {
+  from {
+    opacity: 0.01;
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes odo-roll {
+  from {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    .reveal-mask {
+      animation: reveal-mask linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+
+    /* The timeline is the number's own box, not the tall digit strip. */
+    .odo.scroll {
+      view-timeline-name: --odo;
+    }
+
+    .odo.scroll .strip {
+      animation: odo-roll linear both;
+      animation-timeline: --odo;
+      animation-range: entry 60% cover 55%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+
+@keyframes reveal-mask {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(35%);
+  }
+}

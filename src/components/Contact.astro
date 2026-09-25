@@ -1,156 +1,164 @@
 ---
-import { identity, socials, skills } from '../content/site';
+import { identity, socials } from '../content/site';
+
+const [user, domain] = identity.email.split('@');
 ---
 
-<section class="contact" id="contact">
-  <div class="skills">
-    <span class="label" data-reveal-label>Stack</span>
-    <dl class="skill-grid" data-reveal-group>
-      {
-        skills.map((s) => (
-          <div class="skill">
-            <dt>{s.group}</dt>
-            <dd>
-              <ul class="items">
-                {s.items.map((i) => <li class="chip">{i}</li>)}
-              </ul>
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
-  </div>
+<section id="contact" class="section" aria-labelledby="contact-title">
+  <div class="container">
+    <div class="panel" data-glow>
+      <div class="glow" aria-hidden="true"></div>
+      <p class="label reveal"><span class="idx">D</span> Contact</p>
+      <h2 id="contact-title" class="display reveal-mask">Available now</h2>
+      <p class="lede reveal">{identity.availability} Email is the fastest way to reach me.</p>
 
-  <div class="cta-block">
-    <h2 class="h2" data-reveal-lines>Open to backend and systems roles.</h2>
-    <p class="line">{identity.location} · available now</p>
+      <div class="email reveal">
+        <a class="address" href={`mailto:${identity.email}`}>{user}@<wbr />{domain}</a>
+      </div>
 
-    <a class="mail" href={`mailto:${identity.email}`}>
-      {identity.email}
-      <span class="arrow" aria-hidden="true">↗</span>
-    </a>
-
-    <div class="socials">
-      {
-        socials.map((s) => (
-          <a class="social" href={s.href} target="_blank" rel="noopener noreferrer">
-            {s.label} <span aria-hidden="true">↗</span>
-          </a>
-        ))
-      }
+      <div class="actions reveal">
+        <button class="btn copy" type="button" data-copy={identity.email} hidden>
+          <svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"></path></svg>
+          <span data-copy-label>Copy address</span>
+        </button>
+        <a class="btn" href={identity.resume} type="application/pdf">Résumé (PDF)</a>
+        <ul class="link-list others">
+          {
+            socials.map((s) => (
+              <li>
+                <a href={s.href}>{s.label} <span aria-hidden="true">↗</span></a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <span class="status" role="status" data-copy-status></span>
+      <p class="where mono">{identity.location} · {identity.timezone}</p>
     </div>
   </div>
-
-  <footer class="foot">
-    <span>© {new Date().getFullYear()} {identity.name}</span>
-    <span class="built">Astro · GSAP · Lenis</span>
-  </footer>
 </section>
 
 <style>
-  .contact {
-    padding: clamp(4rem, 9vw, 11rem) var(--edge) clamp(1.5rem, 2.5vw, 3rem);
-    border-top: 1px solid var(--line);
-  }
-
-  .skill-grid {
+  .panel {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    gap: 1px;
-    margin: clamp(1.2rem, 2vw, 2.2rem) 0 clamp(3rem, 7vw, 8rem);
-    background: var(--line-2);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    overflow: hidden;
-  }
-  .skill {
-    background: var(--panel-solid);
-    padding: clamp(0.9rem, 1.4vw, 1.6rem);
-  }
-  .skill dt {
-    font-family: var(--f-mono);
-    font-size: var(--t-micro);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-    margin-bottom: 0.9em;
-  }
-  .skill dd {
-    margin: 0;
-  }
-  .items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 0.5rem + 4vw, 4rem);
+    border: 1px solid var(--line-strong);
+    border-radius: 2rem;
+    background: var(--ground-2);
+    overflow: clip;
   }
 
-  .cta-block {
-    max-width: 30ch;
+  .glow {
+    position: absolute;
+    inset: auto -20% -60% 30%;
+    height: 120%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent);
+    pointer-events: none;
+    z-index: -1;
   }
-  .h2 {
-    font-family: var(--f-display);
+
+  .lede {
+    max-width: 36rem;
+    color: var(--ink-2);
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  }
+
+  .email {
+    container-type: inline-size;
+    margin-top: 0.5rem;
+  }
+
+  .address {
+    display: inline-block;
+    font-family: var(--f-mono);
+    font-size: clamp(1.625rem, 6.1cqi, 5rem);
     font-weight: 700;
-    font-size: var(--t-h2);
-    line-height: 1.04;
+    font-stretch: 100%;
     letter-spacing: -0.04em;
-    text-wrap: balance;
-  }
-  .line {
-    margin-top: 1em;
-    font-family: var(--f-mono);
-    font-size: var(--t-micro);
-    letter-spacing: 0.05em;
+    line-height: 1.05;
     color: var(--accent);
+    text-decoration: none;
+    overflow-wrap: normal;
   }
 
-  .mail {
-    display: inline-flex;
+  .address:hover,
+  .address:focus-visible {
+    font-stretch: 112.5%;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.12em;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5em;
-    margin-top: clamp(1.2rem, 2vw, 2rem);
-    font-family: var(--f-display);
-    font-weight: 700;
-    font-size: clamp(0.95rem, 1.6vw, 1.8rem);
-    letter-spacing: -0.02em;
-    color: var(--ink);
-    border-bottom: 2px solid var(--accent-dim);
-    padding-bottom: 0.15em;
-    transition: color 0.25s ease, border-color 0.25s ease;
-    overflow-wrap: anywhere;
+    gap: 0.75rem;
   }
-  .mail:hover {
-    color: var(--accent);
+
+  .copy {
+    position: relative;
+  }
+
+  .check {
+    display: none;
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .copy.is-copied {
     border-color: var(--accent);
-  }
-
-  .socials {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.2rem;
-    margin-top: clamp(1.5rem, 2.5vw, 2.5rem);
-  }
-  .social {
-    font-family: var(--f-mono);
-    font-size: var(--t-micro);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-    transition: color 0.25s ease;
-  }
-  .social:hover {
     color: var(--accent);
   }
 
-  .foot {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-top: clamp(4rem, 8vw, 9rem);
-    padding-top: 1.2rem;
-    border-top: 1px solid var(--line);
-    font-family: var(--f-mono);
-    font-size: var(--t-micro);
+  .copy.is-copied .check {
+    display: block;
+  }
+
+  .others {
+    margin-left: 0.75rem;
+  }
+
+  .others a {
+    display: inline-block;
+    padding-block: 0.4rem;
+    font-weight: 600;
+  }
+
+  .status {
+    color: var(--ink-2);
+    font-size: var(--t-small);
+    min-height: 1.4em;
+  }
+
+  .where {
     color: var(--ink-3);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .address {
+      transition:
+        font-stretch 0.45s var(--ease-out),
+        color 0.15s ease;
+    }
+
+    .copy.is-copied .check path {
+      stroke-dasharray: 16;
+      animation: draw 0.4s var(--ease-out) backwards;
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 16;
+    }
   }
 </style>

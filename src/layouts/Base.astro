@@ -1,63 +1,78 @@
 ---
-import '../styles/tokens.css';
-import { meta } from '../content/site';
+import '../styles/global.css';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
+import martian from '@fontsource-variable/martian-mono/files/martian-mono-latin-standard-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { identity, meta, socials } from '../content/site';
 
 interface Props {
   title?: string;
   description?: string;
+  type?: 'website' | 'article';
 }
 
-const { title = meta.title, description = meta.description } = Astro.props;
+const { title = meta.title, description = meta.description, type = 'website' } = Astro.props;
+const site = Astro.site ?? new URL('https://niloy.is-a.dev');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL('/og.png', site).href;
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: identity.name,
+  url: site.href,
+  jobTitle: 'Backend Software Engineer',
+  email: `mailto:${identity.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Sylhet', addressCountry: 'BD' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Khulna University of Engineering & Technology' },
+  sameAs: socials.map((s) => s.href),
+};
 ---
 
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#0a0c0e" />
 
-    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={martian} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={identity.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${identity.name}, ${identity.role.toLowerCase()}`} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
 
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c0e'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='17' font-weight='700' fill='%2326c9c0' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"
-    />
-
-    <script is:inline>
-      /*
-       * Runs synchronously, before the first paint.
-       *
-       * [data-intro] elements are hidden by CSS and revealed by the intro
-       * timeline. `html.no-js` is the escape hatch that un-hides them so the
-       * page is never blank without JS — but main.ts only dropped that class
-       * once it booted, and it boots behind window.load + document.fonts.ready.
-       * So the browser painted the FINISHED hero first, then the intro snapped
-       * it back to nothing and replayed it. The copy flashed in, vanished, and
-       * animated in again.
-       *
-       * Dropping the class here means the hidden state is the first state ever
-       * painted, and the intro is the only thing that ever reveals it.
-       */
-      var de = document.documentElement;
-      de.classList.remove('no-js');
-
-      /* If the module never boots — script error, blocked bundle, dead network
-         — put the escape hatch back rather than leaving the hero permanently
-         blank. main.ts stamps data-booted the moment it runs. */
-      setTimeout(function () {
-        if (!de.hasAttribute('data-booted')) de.classList.add('no-js');
-      }, 5000);
-    </script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
   <body>
-    <a class="skip" href="#work">Skip to work</a>
-    <slot />
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <div class="grain" aria-hidden="true"></div>
+
     <script>
       import '../scripts/main.ts';
     </script>
@@ -65,18 +80,24 @@ const { title = meta.title, description = meta.description } = Astro.props;
     <style>
       .skip {
         position: absolute;
-        left: -9999px;
-        top: 0;
-        z-index: 999;
+        top: 0.5rem;
+        left: 0.5rem;
+        z-index: 100;
+        padding: 0.6rem 1rem;
+        border-radius: var(--radius);
         background: var(--accent);
         color: var(--on-accent);
-        padding: 0.7em 1.2em;
-        font-family: var(--f-mono);
-        font-size: var(--t-small);
-        border-radius: 0 0 var(--r-sm) 0;
+        font-weight: 600;
+        text-decoration: none;
+        transform: translateY(-200%);
       }
+
       .skip:focus {
-        left: 0;
+        transform: none;
+      }
+
+      main:focus {
+        outline: none;
       }
     </style>
   </body>

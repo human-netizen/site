@@ -1,0 +1,270 @@
+---
+import RatingGraph from './RatingGraph.astro';
+import Odometer from './ui/Odometer.astro';
+import { cf, formatDate, formatMonth, ordinal, placements, rankName } from '../content/site';
+
+const profile = `https://codeforces.com/profile/${cf.handle}`;
+const years = Number(cf.fetchedAt.slice(0, 4)) - Number(cf.firstContest.slice(0, 4));
+const totals = [
+  { term: 'Current rating', value: String(cf.rating), note: rankName(cf.rank), tone: 'specialist' },
+  { term: 'Max rating', value: String(cf.maxRating), note: `${rankName(cf.maxRank)}, ${formatDate(cf.peakDate)}`, tone: 'expert' },
+  { term: 'Rated contests', value: String(cf.contests), note: `since ${cf.firstContest.slice(0, 4)}` },
+  { term: 'Problems solved', value: cf.solved.toLocaleString('en-US'), note: `${cf.submissions.toLocaleString('en-US')} submissions` },
+];
+const top = (p: (typeof placements)[number]) => Math.ceil((p.place / p.teams) * 100);
+---
+
+<section id="contests" class="section" aria-labelledby="contests-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="label reveal"><span class="idx">B</span> Contests</p>
+      <h2 id="contests-title" class="display reveal-mask">{years} years, {cf.contests} contests</h2>
+      <p class="lede reveal">
+        I’ve competed on Codeforces as <a href={profile}>{cf.handle}</a> since {formatMonth(cf.firstContest)}, and at
+        university in ICPC-style team contests, where three people share one computer.
+      </p>
+    </div>
+
+    <div class="board reveal">
+      <RatingGraph />
+    </div>
+
+    <dl class="totals">
+      {
+        totals.map((t) => (
+          <div class="reveal" data-glow style={t.tone ? `--tone: var(--cf-${t.tone})` : undefined}>
+            <dt>{t.term}</dt>
+            <dd class="num mono" style={t.tone ? `color: var(--cf-${t.tone})` : undefined}>
+              <Odometer value={t.value} />
+            </dd>
+            <dd class="note">{t.note}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <h3 class="table-title label reveal" id="placements-title">Team contests</h3>
+    <p class="muted explain reveal">
+      IUPCs are inter-university contests in Bangladesh, run in the ICPC format. The ICPC Asia Dhaka Regional is one of
+      the ICPC’s Asian regional rounds. Each contest links to its published standings.
+    </p>
+    <table class="placements" aria-labelledby="placements-title">
+      <thead>
+        <tr>
+          <th scope="col">Place</th>
+          <th scope="col">Contest</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          placements.map((p) => (
+            <tr>
+              <td class="place">
+                <span class="rank mono">{ordinal(p.place)}</span>
+                <span class="of mono">of {p.teams}</span>
+              </td>
+              <td class="contest">
+                <a href={p.standings}>{p.contest}</a>
+                <span class="detail">
+                  {p.year} · team {p.team}
+                </span>
+                <span class="bar" aria-hidden="true">
+                  <span class="track">
+                    <i style={`left:${(p.place / p.teams) * 100}%`} />
+                  </span>
+                  <span class="pct mono">top {top(p)}%</span>
+                </span>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .board {
+    padding: clamp(1rem, 0.5rem + 2vw, 2rem);
+    border: 1px solid var(--line-strong);
+    border-radius: 1.5rem;
+    background: var(--ground-2);
+  }
+
+  .totals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .totals div {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 1.25rem;
+    background: var(--ground-2);
+  }
+
+  .totals dt {
+    color: var(--ink-2);
+    font-size: var(--t-small);
+  }
+
+  .num {
+    font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    font-weight: 800;
+    font-stretch: 100%;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .totals .note {
+    color: var(--ink-3);
+    font-size: var(--t-small);
+  }
+
+  .table-title {
+    margin-top: clamp(4rem, 3rem + 4vw, 6rem);
+  }
+
+  .explain {
+    margin-top: 1rem;
+    max-width: 44rem;
+    font-size: var(--t-small);
+  }
+
+  .placements {
+    width: 100%;
+    margin-top: 1.5rem;
+    border-collapse: collapse;
+  }
+
+  .placements th {
+    padding: 0 0 0.75rem;
+    text-align: left;
+    color: var(--ink-3);
+    font-family: var(--f-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .placements td {
+    padding: 1.25rem 0;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .place {
+    width: clamp(6.5rem, 5rem + 6vw, 11rem);
+    padding-right: 1rem;
+  }
+
+  .rank {
+    display: block;
+    font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
+    font-weight: 800;
+    font-stretch: 100%;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .of {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--ink-3);
+    font-size: 0.75rem;
+  }
+
+  .contest {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .contest a {
+    font-weight: 600;
+    font-size: 1.0625rem;
+  }
+
+  .detail {
+    color: var(--ink-3);
+    font-size: var(--t-small);
+  }
+
+  /* Where the team finished in the field: left is first place. */
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    max-width: 26rem;
+  }
+
+  .track {
+    position: relative;
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, color-mix(in srgb, var(--accent) 45%, transparent), var(--line));
+  }
+
+  .track i {
+    position: absolute;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  .pct {
+    color: var(--accent);
+    font-size: 0.75rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    tbody tr {
+      transition: background-color 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: color-mix(in srgb, var(--ink) 3%, transparent);
+    }
+
+    /* Rows flip up like a standings refresh as they scroll in. */
+    @supports (animation-timeline: view()) {
+      tbody tr {
+        animation: flip linear both;
+        animation-timeline: view();
+        animation-range: entry 10% entry 90%;
+        transform-origin: 50% 100%;
+      }
+
+      .track i {
+        animation: slide linear both;
+        animation-timeline: view();
+        animation-range: entry 50% cover 40%;
+      }
+    }
+  }
+
+  @keyframes flip {
+    from {
+      opacity: 0;
+      transform: perspective(700px) rotateX(-35deg);
+    }
+  }
+
+  @keyframes slide {
+    from {
+      left: 100%;
+    }
+  }
+</style>
